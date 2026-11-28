@@ -1,7 +1,7 @@
 # rootapp-bin
 pkgname=rootapp-bin
 pkgver=0.9.167
-pkgrel=2
+pkgrel=3
 pkgdesc="Root App is a new Discord alternative, designed for gaming communities and large online groups"
 arch=('x86_64')
 url="https://www.rootapp.com"
@@ -111,7 +111,7 @@ prepare() {
 
 package() {
     install -dm755 "${pkgdir}/opt/${pkgname}"
-    cp -r "${srcdir}/squashfs-root/"* "${pkgdir}/opt/${pkgname}/"
+    cp -a "${srcdir}/squashfs-root/." "${pkgdir}/opt/${pkgname}/"
     chmod 755 "${pkgdir}/opt/${pkgname}/AppRun"
 
     rm -f "${pkgdir}/opt/${pkgname}/usr/bin/Root.dbg"
