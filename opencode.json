@@ -45,10 +45,6 @@
             "output": 262144
           }
         },
-        "beam-free": {
-          "name": "Beam Free",
-          "modelID": "beam-free"
-        },
         "flint-40b-free": {
           "name": "Flint 40B Free",
           "modelID": "flint-40b-free"

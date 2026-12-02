@@ -2,7 +2,6 @@ iceman-free
 flint-40b-free
 deepseek-v4.1-flash-free
 mimo-v2.6-flash-free
-beam-free
 big-pickle
 nemotron-3.5-super-vl-free
 hy4-flash-free
