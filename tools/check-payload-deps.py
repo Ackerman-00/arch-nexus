@@ -13,8 +13,20 @@ SERVICE_RE = re.compile(SERVICE)
 
 
 def payload_tokens(path, pattern):
-    out = subprocess.run(["grep", "-aorhE", pattern, path], capture_output=True).stdout
-    return set(out.decode("utf-8", "replace").split())
+    pat = re.compile(pattern)
+    tokens = set()
+    for dp, _, fs in os.walk(path):
+        for f in fs:
+            p = os.path.join(dp, f)
+            try:
+                b = open(p, "rb").read()
+            except OSError:
+                continue
+            for m in pat.finditer(b.decode("utf-8", "replace")):
+                tokens.add(m.group(0))
+            for m in pat.finditer(b.decode("utf-16-le", "replace")):
+                tokens.add(m.group(0))
+    return tokens
 
 
 def payload_stems(path):
