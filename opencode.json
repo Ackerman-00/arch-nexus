@@ -49,6 +49,14 @@
           "name": "Flint 40B Free",
           "modelID": "flint-40b-free"
         },
+        "subq-savant-1.4-free": {
+          "name": "SubQ Savant 1.4 Free",
+          "modelID": "subq-savant-1.4-free",
+          "limit": {
+            "context": 4194304,
+            "output": 4194304
+          }
+        },
         "big-pickle": {
           "name": "Big Pickle",
           "modelID": "big-pickle",

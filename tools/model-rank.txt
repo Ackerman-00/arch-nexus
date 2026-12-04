@@ -1,5 +1,6 @@
 iceman-free
 flint-40b-free
+subq-savant-1.4-free
 deepseek-v4.1-flash-free
 mimo-v2.6-flash-free
 big-pickle
