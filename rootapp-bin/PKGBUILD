@@ -6,7 +6,6 @@ pkgdesc="Root App is a new Discord alternative, designed for gaming communities 
 arch=('x86_64')
 url="https://www.rootapp.com"
 license=('LicenseRef-proprietary')
-# depends: re-derived from 0.9.172 payload DT_NEEDED union + .so string refs, core+extra index, 2026-12-05
 depends=('alsa-lib'
          'ca-certificates-mozilla'
          'dbus'
