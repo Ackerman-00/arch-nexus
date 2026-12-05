@@ -8,3 +8,4 @@ nemotron-3.5-super-vl-free
 hy4-flash-free
 nemotron-3.5-lightning-free
 seaglass-alpha-free
+tinsel-alpha-free

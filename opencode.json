@@ -88,6 +88,14 @@
             "context": 1048576,
             "output": 131072
           }
+        },
+        "tinsel-alpha-free": {
+          "name": "Tinsel Alpha Free",
+          "modelID": "tinsel-alpha-free",
+          "limit": {
+            "context": 1048576,
+            "output": 524288
+          }
         }
       }
     }
