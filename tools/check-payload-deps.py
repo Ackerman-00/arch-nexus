@@ -112,6 +112,14 @@ def main():
             print("FAIL %s: ships %s but the payload never references it - drop it or fix the evidence"
                   % (name, ", ".join(sorted(ships)[:4])))
             bad = 1
+            continue
+        m = re.match(r"^(.+)-[0-9]+$", name)
+        if m:
+            base_ships = package_stems(m.group(1))
+            if base_ships and base_ships & stems:
+                print("FAIL %s: the payload also references %s shipped by %s - depend on the base package"
+                      % (name, ", ".join(sorted(base_ships & stems)[:2]), m.group(1)))
+                bad = 1
     if services and optdeps:
         for dep in optdeps:
             found = SERVICE_RE.search(dep)
