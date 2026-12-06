@@ -22,10 +22,9 @@ def payload_tokens(path, pattern):
                 b = open(p, "rb").read()
             except OSError:
                 continue
-            for m in pat.finditer(b.decode("utf-8", "replace")):
-                tokens.add(m.group(0))
-            for m in pat.finditer(b.decode("utf-16-le", "replace")):
-                tokens.add(m.group(0))
+            for enc in ("utf-8", "utf-16-le", "utf-16-be"):
+                for m in pat.finditer(b.decode(enc, "replace")):
+                    tokens.add(m.group(0))
     return tokens
 
 
