@@ -1,7 +1,7 @@
 # rootapp-bin
 pkgname=rootapp-bin
 pkgver=0.9.172
-pkgrel=3
+pkgrel=4
 pkgdesc="Root App is a new Discord alternative, designed for gaming communities and large online groups"
 arch=('x86_64')
 url="https://www.rootapp.com"
@@ -34,7 +34,7 @@ depends=('alsa-lib'
          'libxss'
          'libxt'
          'libxtst'
-         'openssl-3'
+         'openssl'
          'vulkan-icd-loader'
          'wayland'
          'xdg-utils')
