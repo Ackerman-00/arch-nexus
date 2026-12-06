@@ -116,6 +116,16 @@ def main():
         for dep in optdeps:
             found = SERVICE_RE.search(dep)
             if not found:
+                name = re.split(r"[<>=:]", dep)[0].strip()
+                ships = package_stems(name)
+                if ships is None:
+                    continue
+                if not ships:
+                    continue
+                if not ships & stems:
+                    print("FAIL %s: ships %s but the payload never references it - drop it or fix the evidence"
+                          % (name, ", ".join(sorted(ships)[:4])))
+                    bad = 1
                 continue
             service = found.group(0)
             if service not in services:
