@@ -1,4 +1,5 @@
 # rootapp-bin
+# depends: DT_NEEDED union + payload soname/service scan (utf-8/16le/16be), core+extra db 2026-12-06
 pkgname=rootapp-bin
 pkgver=0.9.172
 pkgrel=2
