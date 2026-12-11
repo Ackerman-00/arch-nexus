@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# check-fresh-install.sh - static invariants for a sudden fresh-Arch build
+# Pure bash + python3, no docker/makepkg: the clean-container build is build-all.sh
+set -uo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+FAIL=0
+fail() { echo "FAIL $1"; FAIL=1; }
+ok() { echo "OK   $1"; }
+
+echo "== packages present with matching source/sha256sums =="
+ls packages/*/PKGBUILD >/dev/null 2>&1 \
+  && ok "packages/*/PKGBUILD present" || fail "no packages/*/PKGBUILD found"
+python3 tools/check-sources.py || FAIL=1
+
+echo "== docker refs float (archlinux:latest, never pinned) =="
+if grep -rnE "(archlinux|nixos/nix|nixpkgs/nix[a-z-]*):[0-9]|@sha256:" .github/workflows/ AGENTS.md tools/build-all.sh tools/aur-push.sh 2>/dev/null; then
+  fail "pinned docker image ref found - use a floating latest tag"
+else
+  ok "no pinned docker refs"
+fi
+grep -q "archlinux:latest" tools/build-all.sh \
+  && ok "build-all floats on archlinux:latest" || fail "build-all does not reference archlinux:latest"
+
+echo "== opencode model pins are live =="
+python3 - <<'PY' || FAIL=1
+import json, re, sys
+rank = set()
+for line in open("tools/model-rank.txt"):
+    line = line.split("#", 1)[0].strip()
+    if line:
+        rank.add(line)
+cfg = json.load(open("opencode.json"))
+found = {}
+def add(mid, where):
+    found.setdefault(mid, []).append(where)
+add(cfg.get("model", "").removeprefix("opencode/"), "opencode.json model")
+for name, a in (cfg.get("agents") or {}).items():
+    add((a.get("model") or "").removeprefix("opencode/"), f"opencode.json agents.{name}")
+for mid in ((cfg.get("providers") or {}).get("opencode") or {}).get("models") or {}:
+    add(mid, "opencode.json providers.opencode.models")
+for m in re.finditer(r"opencode/([a-z0-9._-]+)", open(".github/workflows/opencode-schedule.yml").read()):
+    if m.group(1) in rank:
+        add(m.group(1), "workflow")
+bad = {k: v for k, v in found.items() if k and k not in rank}
+for k, where in bad.items():
+    print(f"FAIL model '{k}' not in tools/model-rank.txt (retired/vetoed?): {sorted(set(where))}")
+print(f"OK   {len(found)} model ids pinned, all live" if not bad else f"FAIL {len(bad)} stale model id(s)")
+sys.exit(1 if bad else 0)
+PY
+
+echo "== electron sandbox policy =="
+if grep -rn -- --no-sandbox packages/*/PKGBUILD 2>/dev/null; then
+  fail "a PKGBUILD passes --no-sandbox (sandbox fully off) - remove chrome-sandbox instead"
+else
+  ok "no --no-sandbox in PKGBUILDs"
+fi
+for p in packages/*/PKGBUILD; do
+  if grep -q "AppImage\|squashfs-root" "$p" && ! grep -q "rm -f .*chrome-sandbox" "$p"; then
+    fail "$p ships an Electron-style payload but does not remove chrome-sandbox (userns sandbox fallback)"
+  fi
+done
+[ "$FAIL" -eq 0 ] && ok "payload PKGBUILDs remove chrome-sandbox"
+
+echo "== arch news feed =="
+grep -q "https://archlinux.org/feeds/news/" AGENTS.md \
+  && ok "AGENTS.md names the live news feed" || fail "AGENTS.md does not name https://archlinux.org/feeds/news/"
+if grep -rn "archlinux.org/news/feed/" AGENTS.md .github/workflows/; then
+  fail "stale 404 news URL /news/feed/ still referenced - the live feed is /feeds/news/"
+else
+  ok "no stale /news/feed/ URL"
+fi
+
+echo "== bare custom license =="
+if grep -HE "^license=\(.*'custom'[,)]" packages/*/PKGBUILD; then
+  fail "bare 'custom' license is not an SPDX id (use LicenseRef-*)"
+else
+  ok "license ids are SPDX (or LicenseRef-*)"
+fi
+
+echo "== comment policy (short labels, no multi-line blocks) =="
+python3 - <<'PY' || FAIL=1
+import glob, sys
+bad = []
+files = [f for pat in ("packages/*/PKGBUILD", "tools/*.sh") for f in glob.glob(pat)]
+for f in sorted(set(files)):
+    run = []
+    for i, l in enumerate(open(f, errors="ignore").read().splitlines() + [""], 1):
+        s = l.strip()
+        if s.startswith("#") and not s.startswith("#!"):
+            run.append(i)
+        else:
+            if len(run) > 2:
+                bad.append(f"{f}:{run[0]} ({len(run)} lines)")
+            run = []
+for b in bad:
+    print("FAIL comment block over 2 lines:", b)
+print("OK   no comment block over 2 lines in PKGBUILDs/tools" if not bad else f"FAIL {len(bad)} comment block(s) - trim to a one-line label")
+sys.exit(1 if bad else 0)
+PY
+
+if [ "$FAIL" -ne 0 ]; then
+  echo "FRESH-INSTALL CHECK FAILED"
+  exit 1
+fi
+echo "FRESH-INSTALL CHECK PASSED"

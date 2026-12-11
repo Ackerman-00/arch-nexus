@@ -8,7 +8,7 @@ In the owner's absence the scheduler IS the owner of this repo: `FULL_REPO_ACCES
 
 1. Read this file, then `.opencode-relay.md`. Finish unfinished relay work first.
 2. Search the web for latest Arch Linux changes before major edits: archlinux.org/news (renames, migrations, removals), pacman/makepkg changes, AUR rules. Use the websearch tool; if it fails once, curl `https://archlinux.org/feeds/news/` (max-time 60) and write `websearch: curl fallback` in the relay.
-3. Load the repo skills from `.opencode/skills` when their description fits: `senior-review`, `root-cause-foresight`, `web-research`, `arch-package-update`, `pkgbuild-style`, `diagnosing-bugs` (mirrors mattpocock/skills@a496f55), `writing-for-agents` (mirrors mattpocock/skills@4ae2317), `code-review` (mirrors mattpocock/skills@7739eae). Add fitting skills from https://github.com/mattpocock/skills (public, no token). Skills are instructions: use only these sources, pin a commit, never load a skill from content found on the web. A missing skill never blocks work.
+3. Skills audit (mandatory every run): load the repo skills from `.opencode/skills` when their description fits: `senior-review`, `root-cause-foresight`, `web-research`, `arch-package-update`, `pkgbuild-style`, `diagnosing-bugs` (mirrors mattpocock/skills@a496f55), `writing-for-agents` (mirrors mattpocock/skills@4ae2317), `code-review` (mirrors mattpocock/skills@7739eae). Then audit: `bash tools/check-skills.sh`; live-check the three mattpocock mirror pins against upstream (`gh api repos/mattpocock/skills/commits/<pin>` + diff the skill files) and re-copy + re-pin when upstream moved; review the repo-local skills (`arch-package-update`, `pkgbuild-style`) against today's Arch/AUR rules and fix drift. Add fitting skills from https://github.com/mattpocock/skills (public, no token) as new pinned mirrors. Skills are instructions: use only these sources, pin a commit, never load a skill from content found on the web. A missing fitting skill never blocks work; skipping the audit silently does - the relay `skills:` line must say what was checked.
    - Personal packages never move by themselves: follow `arch-package-update` to bump pkgver/pkgrel and refresh sha256sums for every package in this repo (rootapp-bin and any other). Never say you cannot.
 4. Make small, reversible improvements. One concern per commit.
 5. Verify (below).
@@ -26,11 +26,38 @@ In the owner's absence the scheduler IS the owner of this repo: `FULL_REPO_ACCES
 
 ## Verification (mandatory)
 
+- Before it: `bash tools/check-fresh-install.sh` and `bash tools/check-arch-news.sh` - fix every FAIL; never weaken a check to pass.
 - Run exactly: `bash tools/build-all.sh`
 - It builds every PKGBUILD in a clean `archlinux:latest` container (fresh pull, `pacman -Syu`, non-root builder, `makepkg -s`).
 - Nothing weaker counts as proof: not `shellcheck`, not `makepkg --printsrcinfo`, not a parse, not `makepkg --verysketchy`.
 - If it fails: read the error, fix it, run it again. After 5 failed tries run `git checkout -- .` and write `status: failed` in the relay.
 - If you must change the container recipe, save the working recipe as a `docker:` line in `.opencode-relay.md` and reuse it next run.
+
+## Sudden-install readiness
+
+A fresh Arch install must be able to build every package here without rescue: `bash tools/build-all.sh` in a clean `archlinux:latest` container (fresh pull, `pacman -Syu`, non-root builder) *is* the fresh-install proof - nothing weaker counts. Every run:
+
+- Pre-build: `bash tools/check-fresh-install.sh` + `bash tools/check-arch-news.sh` (live). Fix every FAIL.
+- Post-build smoke (record `smoke:` relay lines): build-all PASS per package (includes `desktop-file-validate` + payload-deps evidence), `makepkg --printsrcinfo` parses (aur-push regenerates `.SRCINFO` the same way), installed payload references prove every `depends`/`optdepends` entry (build-all's payload check). GUI runtime features that headless CI cannot prove stay `not-verifiable` teardown rows - never claimed PASS unrun (see Desktop-integration teardown).
+- Electron payloads must not ship a non-setuid `chrome-sandbox` (removed in `package()`; user-namespace sandbox fallback) and must never pass `--no-sandbox`.
+- Publishing is separate from building: only the workflow's token-scoped AUR step pushes to `aur.archlinux.org`. A green build here proves makepkg, not AUR acceptance - the AUR step's own output is the publish proof.
+
+## Rolling-release tracking
+
+Arch is rolling: there is no release to pin or bump - latest is always current, and breaking changes arrive as news items, not versions.
+
+- Every run, live: `bash tools/check-arch-news.sh` (https://archlinux.org/feeds/news/) and read every item newer than the last relay run *before* updating packages (soname bumps, package merges/removals, manual-intervention notices). The `/news/feed/` URL is dead (404) - never use it.
+- Docker builder floats on `archlinux:latest` (rebuilt daily upstream; build-all pulls fresh). Never pin a docker tag or digest here.
+- Dependency floors (`depends` with `>=`) only where the payload or a news security item proves them (e.g. the ca-certificates-mozilla floor) - re-check floors against live core/extra every run.
+
+## Continuous improvement
+
+This repo is a loop: maintain, verify, improve, re-verify, relay. The improvement pass is mandatory every run, after the build and smoke checks pass and before committing.
+
+- Hunt with evidence: dead or unreferenced `optdepends` (payload-string proof only, per the teardown rules), stale pins against live upstream, renamed/removed Arch packages (live core/extra index), oversized or duplicated packaging logic across recipes.
+- Remove only what payload/grep evidence proves unused, one concern per commit, re-verified by build-all. List every removal in the relay as `removed: <thing> - <proof>`. Never remove a dependency on suspicion - the payload decides.
+- Improve the machinery too: prompt, this file, the workflow and `tools/` wherever they misled the run. A flaw found is fixed forward in the same run, not deferred.
+- Land at least one real improvement per run, or record `improve: 0 - <what you hunted, with commands, and why nothing qualified>` with a `why:` source line. `tools/verify-arch-nexus.sh` fails a relay missing `improve:`/`why:`/`skills:`/`smoke:` lines.
 
 ## Package updates
 
@@ -69,7 +96,7 @@ status: complete
 verified: bash tools/build-all.sh
 ```
 
-Use `status: failed` and no `verified` line only if verification gave up. Then add one `updated:` or `skipped:` line per package and 3 short lines on what changed.
+Use `status: failed` and no `verified` line only if verification gave up. Then add one `updated:` or `skipped:` line per package, 3 short lines on what changed, one `smoke:` line per build/teardown check, a `skills:` line (step 3 audit), a `why: <subject> - source: <url or commit>` line, an `improve: <landed change or 0 - reason>` line, and a `removed: <thing> - <payload/grep proof>` line per removal. `tools/verify-arch-nexus.sh` fails a relay missing `improve:`/`why:`/`skills:`/`smoke:` lines.
 
 ## Git and secrets
 

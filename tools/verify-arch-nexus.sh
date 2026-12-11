@@ -10,6 +10,12 @@ grep -qx "run_id: $RUN_ID" "$RELAY" || { echo "FAIL: relay run_id mismatch"; exi
 grep -qix "status: complete" "$RELAY" || { echo "FAIL: relay status not complete"; exit 1; }
 grep -qx "verified: bash tools/build-all.sh" "$RELAY" || { echo "FAIL: relay has no verified build line"; exit 1; }
 echo "PASS: relay run_id, status and verified line"
+grep -qiE "^improve:" "$RELAY" || { echo "FAIL: relay missing improve: line (continuous improvement pass is mandatory)"; exit 1; }
+grep -qiE "^why:" "$RELAY" || { echo "FAIL: relay missing why: line"; exit 1; }
+grep -qiE "^skills:" "$RELAY" || { echo "FAIL: relay missing skills: line (skills audit is mandatory)"; exit 1; }
+grep -qiE "^smoke:" "$RELAY" || { echo "FAIL: relay missing smoke: lines (post-build smoke is mandatory)"; exit 1; }
+echo "PASS: relay improve/why/skills/smoke lines"
+bash tools/check-fresh-install.sh || exit 1
 bash tools/check-skills.sh
 
 feed=$(grep -rhoE 'https://archlinux\.org/[a-z/-]*news[a-z/]*' AGENTS.md | head -n 1)

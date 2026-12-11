@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 *.AppImage
 squashfs-root/
+src/
+pkg/
+*.pkg.tar.*
+.SRCINFO
