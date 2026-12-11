@@ -3,7 +3,7 @@
 # order synced from fedora-nexus 2026-12-11 (owner directive: muse-ember main, deepseek second)
 
 # tier 1 - independently scored leaders
-# benchleader coding 2026-12-09: Muse Ember 1.1 71.3 vs DeepSeek 70.7; upcurrent.dev 2026-12-10 picks Muse Ember 1.1 Free for coding agents
+# benchleader coding 2026-12-11: Muse Ember 1.1 71.5 vs DeepSeek 70.6; upcurrent.dev 2026-12-10 picks Muse Ember 1.1 Free for coding agents
 muse-ember-1.1-free
 # LiveBench 2.0 coding 80.4, highest open-weight model (deepinfra.com/blog/best-open-source-models-for-coding, 2026-11-17)
 deepseek-v4.1-flash-free
@@ -28,4 +28,4 @@ subq-savant-1.4-free
 
 # vetoed by owner: glm-5.3-flash-free, jev-1.13-free (see EXCLUDE in tools/model-cascade.sh)
 # retired from the live catalog (cascade script, 2026-12-11): inkling-2-small-free, crouton-alpha-free, flint-40b-free, beam-free
-# leader re-read 2026-12-11: benchleader.com/compare/deepseek-v4-1-flash-1017-vs-muse-ember-1-1 Muse Ember 66.5 vs DeepSeek 66.3, coding 71.3 vs 70.7 (Muse leads 26/36 shared benchmarks) - order stands; live catalog serves the 11 ids above and no unranked free id (jev-1.13-free vetoed, excluded)
+# leader re-read 2026-12-11: benchleader.com/compare/deepseek-v4-1-flash-1017-vs-muse-ember-1-1 Muse Ember 66.6 vs DeepSeek 66.3, coding 71.5 vs 70.6 (Muse leads 25/36 shared benchmarks) - order stands; live catalog serves the 11 ids above and no unranked free id (jev-1.13-free vetoed, excluded)
