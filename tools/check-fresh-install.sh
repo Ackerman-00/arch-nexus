@@ -115,6 +115,10 @@ PY
 echo "== skills parity =="
 bash tools/check-skills.sh || FAIL=1
 
+echo "== AUR publish detection is version-compared (self-healing) =="
+grep -q "aur.archlinux.org/rpc" .github/workflows/opencode-schedule.yml \
+  && ok "publish detection compares repo versions against live AUR" || fail "publish detection is diff-based - a failed AUR push would strand the bump unpublished forever"
+
 if [ "$FAIL" -ne 0 ]; then
   echo "FRESH-INSTALL CHECK FAILED"
   exit 1

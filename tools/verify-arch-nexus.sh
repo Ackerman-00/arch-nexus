@@ -21,6 +21,7 @@ hunt_n=$(grep -ciE "^hunt:" "$RELAY" || true)
 for pkgbuild in packages/*/PKGBUILD; do
   pkgname=$(grep -m1 '^pkgname=' "$pkgbuild" | sed 's/^pkgname=//' | tr -d "\"'")
   grep -q "^teardown $pkgname |" "$RELAY" || { echo "FAIL: relay missing teardown row for $pkgname"; exit 1; }
+  grep -q "TEARDOWN $pkgname PASS" "$RELAY" || { echo "FAIL: relay missing TEARDOWN $pkgname PASS token (run tools/teardown.sh and quote it)"; exit 1; }
 done
 echo "PASS: relay websearch/hunt/teardown lines"
 bash tools/check-fresh-install.sh || exit 1
