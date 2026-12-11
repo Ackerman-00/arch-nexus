@@ -1,8 +1,8 @@
 # nimbra-bin
-# depends: DT_NEEDED union + by-name loads (libvulkan.so.1, libEGL.so.1, secret/portal/notification strings) from nimbra 0.1.51 amd64 deb, resolved against core+extra 2026-12-11
+# depends: DT_NEEDED union + by-name loads (libvulkan.so.1, libEGL.so.1, secret/portal/notification strings) from nimbra 0.1.52 amd64 deb, resolved against core+extra 2026-12-11
 pkgname=nimbra-bin
-pkgver=0.1.51
-pkgrel=2
+pkgver=0.1.52
+pkgrel=1
 pkgdesc="A calm, fast email client"
 arch=('x86_64')
 url="https://nimbra.me"
@@ -25,6 +25,9 @@ conflicts=('nimbra')
 optdepends=('gnome-keyring: org.freedesktop.secrets credential storage'
             'kwallet: KDE Secret Service provider for credential storage'
             'xdg-desktop-portal: Background portal (open-at-login) and settings portal'
+            'xdg-desktop-portal-gtk: FileChooser and settings backend on GTK desktops'
+            'xdg-desktop-portal-kde: FileChooser backend on KDE Plasma'
+            'xdg-desktop-portal-gnome: FileChooser and settings backend on GNOME'
             'dunst: org.freedesktop.Notifications mail alerts'
             'networkmanager: network state change notifications'
             'vulkan-radeon: AMD GPU Vulkan ICD for the wgpu renderer'
@@ -32,7 +35,7 @@ optdepends=('gnome-keyring: org.freedesktop.secrets credential storage'
             'vulkan-swrast: lavapipe software Vulkan ICD fallback for wgpu')
 makedepends=('xz')
 source=("nimbra_${pkgver}_amd64.deb::https://github.com/nimbra-mail/desktop/releases/download/v${pkgver}/nimbra_${pkgver}_amd64.deb")
-sha256sums=('cd0f3362d0eaf232a710371e70cba41c222b50ecee227eb58bb0c77469d993d3')
+sha256sums=('fdd6a57a8c98c9aa4cdd75f7f08878b8b339c5d51d31bc5453088d5e062e1b3a')
 prepare() {
     local deb="${srcdir}/nimbra_${pkgver}_amd64.deb"
     rm -rf "${srcdir}/extract"
