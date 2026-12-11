@@ -1,4 +1,7 @@
-#!/usr/bin/env python3
+#!/bin/sh
+""":"
+exec python3 "$0" "$@"
+"""
 """hunt.py - machine-checked hunt categories against live sources. Exit 1 = a FAIL line was printed."""
 import glob
 import re
@@ -46,6 +49,10 @@ for path in sorted(glob.glob("packages/*/PKGBUILD")):
         hunt("upstream-head", False, f"{path}: no source URL parsed")
         continue
     url = m.group(1).split("::")[-1]
+    #expand:$pkgver-in-source-url
+    vm = re.search(r"^pkgver=([^\s'\"]+)", text, re.M)
+    if vm:
+        url = url.replace("${pkgver}", vm.group(1)).replace("$pkgver", vm.group(1))
     try:
         status, headers, _ = fetch(url, method="HEAD")
         hunt("upstream-head", status == 200, f"{path}: HTTP {status} size={headers.get('Content-Length', '?')} modified={headers.get('Last-Modified', '?')}")
