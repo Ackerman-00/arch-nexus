@@ -98,6 +98,23 @@ print("OK   no comment block over 2 lines in PKGBUILDs/tools" if not bad else f"
 sys.exit(1 if bad else 0)
 PY
 
+echo "== model-rank benchmark re-read freshness =="
+python3 - <<'PY' || FAIL=1
+import datetime, re, sys
+dates = [datetime.date.fromisoformat(d) for d in re.findall(r"re-read (\d{4}-\d{2}-\d{2})", open("tools/model-rank.txt").read())]
+if not dates:
+    print("FAIL no dated leader re-read line in tools/model-rank.txt")
+    sys.exit(1)
+age = (datetime.date.today() - max(dates)).days
+if age > 45:
+    print(f"FAIL newest model re-read is {age}d old (>45d) - websearch live benchmarks and re-rank")
+    sys.exit(1)
+print(f"OK   model re-read {max(dates)} ({age}d old)")
+PY
+
+echo "== skills parity =="
+bash tools/check-skills.sh || FAIL=1
+
 if [ "$FAIL" -ne 0 ]; then
   echo "FRESH-INSTALL CHECK FAILED"
   exit 1

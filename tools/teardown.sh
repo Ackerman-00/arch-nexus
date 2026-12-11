@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# teardown.sh - independent upstream proof per package: download, hash, extract, version, DT_NEEDED
+# distfile[0] is the payload every recipe here ships; makepkg doing the same steps is not proof
+set -uo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+
+IMAGE="${ARCH_BUILD_IMAGE:-archlinux:latest}"
+mapfile -t PKGS < <(find packages -name PKGBUILD | sed 's|/PKGBUILD$||' | sort)
+if [ "${#PKGS[@]}" -eq 0 ]; then
+  echo "FAIL: no PKGBUILDs found under packages/"
+  exit 1
+fi
+
+if ! docker pull "$IMAGE" >/dev/null 2>&1; then
+  echo "WARN: docker pull $IMAGE failed, falling back to a cached image if present"
+fi
+
+fail=0
+for pkg in "${PKGS[@]}"; do
+  echo "== teardown $pkg =="
+  if docker run --rm -v "$PWD":/repo:ro -e pkg="$pkg" "$IMAGE" bash -euo pipefail -c '
+    pacman -Sy --noconfirm --needed base-devel curl desktop-file-utils >/dev/null 2>&1
+    source "/repo/$pkg/PKGBUILD"
+    src_url=${source[0]##*::}
+    work=$(mktemp -d)
+    cd "$work"
+    curl -fsSL -o distfile "$src_url"
+    printf "%s  %s\n" "${sha256sums[0]}" distfile | sha256sum -c --status \
+      || { echo "FAIL $pkgname: distfile sha256 does not match PKGBUILD"; exit 1; }
+    internal="$pkgver"
+    if file distfile | grep -qi appimage; then
+      chmod +x distfile
+      ./distfile --appimage-extract >/dev/null 2>&1
+      internal=$(sed -n "s/^X-AppImage-Version=//p" squashfs-root/*.desktop 2>/dev/null | head -n 1)
+      [ -n "$internal" ] || { echo "FAIL $pkgname: no X-AppImage-Version in payload desktop entry"; exit 1; }
+      [ "$internal" = "$pkgver" ] || { echo "FAIL $pkgname: payload is $internal but PKGBUILD pkgver is $pkgver"; exit 1; }
+      for d in squashfs-root/*.desktop; do [ -f "$d" ] && desktop-file-validate "$d"; done
+      echo "DT_NEEDED union (evidence):"
+      find squashfs-root -type f -print0 | while IFS= read -r -d "" f; do readelf -d "$f" 2>/dev/null; done \
+        | grep -oE "NEEDED.*\\[[^]]+\\]" | sort -u | head -n 40 || true
+    fi
+    echo "TEARDOWN $pkgname PASS pkgver=$pkgver sha256=OK internal=$internal"
+  '; then
+    echo "OK   teardown $pkg"
+  else
+    echo "FAIL teardown $pkg"
+    fail=1
+  fi
+done
+
+if [ "$fail" -ne 0 ]; then
+  echo "TEARDOWN FAILED"
+  exit 1
+fi
+echo "ALL TEARDOWNS PASS (${#PKGS[@]} packages)"
