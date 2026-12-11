@@ -28,4 +28,4 @@ subq-savant-1.4-free
 
 # vetoed by owner: glm-5.3-flash-free, jev-1.13-free (see EXCLUDE in tools/model-cascade.sh)
 # retired from the live catalog (cascade script, 2026-12-11): inkling-2-small-free, crouton-alpha-free, flint-40b-free, beam-free
-# leader re-read 2026-12-11: benchleader.com/compare (2026-12-09) Muse Ember 66.4 vs DeepSeek-V4.1-Flash-1017 66.3 (Muse leads 15/20 shared benchmarks); bito.ai (2026-12-09) Muse 77.4% vs DeepSeek 73.2% - order stands; live catalog serves the 11 ids above and no unranked free id
+# leader re-read 2026-12-11: benchleader.com/compare/deepseek-v4-1-flash-1017-vs-muse-ember-1-1 Muse Ember 66.5 vs DeepSeek 66.3, coding 71.3 vs 70.7 (Muse leads 26/36 shared benchmarks) - order stands; live catalog serves the 11 ids above and no unranked free id (jev-1.13-free vetoed, excluded)
