@@ -12,7 +12,7 @@ description: Arch packaging standards and evidence rules for PKGBUILDs in this r
    `curl -fsSL -o /tmp/core.files https://geo.mirror.pkgbuild.com/core/os/x86_64/core.files` and the same for `extra.files` (also `core.db`/`extra.db` for package names), then match the file basenames.
    The name-only check is not enough: Arch merges and splits packages (`atk` and `at-spi2-atk` merged into `at-spi2-core`; `libcups` and `libpipewire` split out of `cups`/`pipewire`). A name that is not in the index is a broken package, not a shrug.
 3. Never add a dependency "because Electron apps need it" or because another distro's recipe has it - only payload evidence.
-4. Document the method and date in a short comment header above `depends=()` (see `rootapp-bin`).
+4. Document the method and date in a short comment header above `depends=()` (see `packages/rootapp-bin`).
 
 ## Structure
 

@@ -4,7 +4,7 @@ import re
 import sys
 
 bad = 0
-for path in (sys.argv[1:] or sorted(glob.glob("*/PKGBUILD"))):
+for path in (sys.argv[1:] or sorted(glob.glob("packages/*/PKGBUILD"))):
     text = open(path).read()
     arrays = {}
     for kind in ("source", "sha256sums"):

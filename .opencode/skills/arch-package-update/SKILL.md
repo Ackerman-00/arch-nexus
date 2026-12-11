@@ -1,6 +1,6 @@
 ---
 name: arch-package-update
-description: Update the personal Arch packages in this repo (every top-level directory with a PKGBUILD, e.g. rootapp-bin) to the latest upstream release - new pkgver/pkgrel, fresh sha256sums, build, commit. Use whenever checking for or applying a package update. Never push to the AUR from the agent step.
+description: Update the personal Arch packages in this repo (every directory under packages/ with a PKGBUILD, e.g. packages/rootapp-bin) to the latest upstream release - new pkgver/pkgrel, fresh sha256sums, build, commit. Use whenever checking for or applying a package update. Never push to the AUR from the agent step.
 ---
 
 # Update personal Arch packages
@@ -9,9 +9,9 @@ A `PKGBUILD` with a fixed `pkgver` and `sha256sums` never changes by itself. You
 
 ## 1. Find the packages
 
-- `find . -mindepth 1 -maxdepth 2 -name PKGBUILD -not -path './.git/*'` and read each one.
+- `find packages -name PKGBUILD` and read each one.
 - Write a list: name, current pkgver-pkgrel, upstream source (distfile URL / GitHub repo).
-- Known: `rootapp-bin` (AppImage from installer.rootapp.com, no GitHub release feed - the version comes from `X-AppImage-Version` inside the AppImage's `.desktop`, which `prepare()` also verifies against `pkgver`).
+- Known: `packages/rootapp-bin` (AppImage from installer.rootapp.com, no GitHub release feed - the version comes from `X-AppImage-Version` inside the AppImage's `.desktop`, which `prepare()` also verifies against `pkgver`).
 
 ## 2. Update each package. Use the first method that works
 

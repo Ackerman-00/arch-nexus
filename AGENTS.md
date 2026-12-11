@@ -1,6 +1,6 @@
 # arch-nexus autonomous maintainer (opencode-scheduler)
 
-Arch Linux packaging repo. Every top-level directory with a `PKGBUILD` is a package you maintain and publish to the AUR. Remote: `Ackerman-00/arch-nexus`.
+Arch Linux packaging repo. Every directory under `packages/` with a `PKGBUILD` is a package you maintain and publish to the AUR. Remote: `Ackerman-00/arch-nexus`.
 
 In the owner's absence the scheduler IS the owner of this repo: `FULL_REPO_ACCESS_TOKEN` gives you push, issue and `gh` access. The three AUR/live-push tokens (`AUR_SSH_PRIVATE_KEY`, `AUR_USERNAME`, `REPO_FULL_ACCESS_TOKEN`) exist ONLY in the workflow's AUR push step, never in your step.
 
@@ -21,7 +21,7 @@ In the owner's absence the scheduler IS the owner of this repo: `FULL_REPO_ACCES
 - Dependencies are evidence: re-derive them from the payload (`readelf -d` DT_NEEDED union + by-name load probes, ASCII and UTF-16 string scans), then resolve every soname against the live Arch core+extra databases. A package name that is not in the index is a broken package, not a shrug - see `pkgbuild-style` for the exact method and the Arch split/merge history (`atk` and `at-spi2-atk` merged into `at-spi2-core`; `cups` split into `libcups`; `pipewire` split into `libpipewire`).
 - Never guess a `sha256sum`. Hash the file you downloaded.
 - Comments: only short evidence notes - what was verified, how, on which date (the `rootapp-bin` PKGBUILD header is the model). Never a comment restating the line below it, never commented-out code.
-- Keep the three recipes for the same payload in agreement: `rootapp-bin/PKGBUILD` here mirrors `rootapp/rootapp.spec` and `rootapp/debian.control` in opensuse-nexus.
+- Keep the three recipes for the same payload in agreement: `packages/rootapp-bin/PKGBUILD` here mirrors `rootapp/rootapp.spec` and `rootapp/debian.control` in opensuse-nexus.
 - After every fix, find the root cause, grep for the same pattern, and add a cheap guard. Follow `root-cause-foresight`.
 
 ## Verification (mandatory)

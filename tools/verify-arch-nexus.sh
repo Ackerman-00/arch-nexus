@@ -30,11 +30,11 @@ for feed in $(grep -rhoE 'https://archlinux\.org/[a-z/-]*news[a-z/]*' .github/wo
   echo "OK   workflow URL $feed (HTTP $code)"
 done
 
-if grep -HE "^license=\(.*'custom'[,)]" */PKGBUILD; then
+if grep -HE "^license=\(.*'custom'[,)]" packages/*/PKGBUILD; then
   echo "FAIL: bare 'custom' license is not an SPDX identifier (use LicenseRef-*)"
   exit 1
 fi
-if grep -HnE "^[[:space:]]*(error|warning|msg|msg2|plain)[[:space:]]" */PKGBUILD; then
+if grep -HnE "^[[:space:]]*(error|warning|msg|msg2|plain)[[:space:]]" packages/*/PKGBUILD; then
   echo "FAIL: PKGBUILD calls an internal makepkg message helper"
   exit 1
 fi
@@ -81,7 +81,7 @@ def array_block(text, name):
     return None
 
 bad = 0
-for path in sorted(glob.glob("*/PKGBUILD")):
+for path in sorted(glob.glob("packages/*/PKGBUILD")):
     text = open(path).read()
     names = set()
     for array in ("depends", "optdepends"):

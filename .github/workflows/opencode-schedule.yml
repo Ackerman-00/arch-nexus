@@ -105,7 +105,7 @@ jobs:
           fi
           echo "free-model cascade: ${CASCADE[*]}"
           PROMPT="$(cat <<EOF
-          You maintain the Arch Linux packaging repository in the current directory (GitHub: Ackerman-00/arch-nexus; every top-level directory with a PKGBUILD is a package). Run id: $RUN_ID.
+          You maintain the Arch Linux packaging repository in the current directory (GitHub: Ackerman-00/arch-nexus; every directory under packages/ with a PKGBUILD is a package). Run id: $RUN_ID.
           You have full permission: shell, file edits, websearch, webfetch, gh, git push. Work through the steps in order. Finish each step before the next.
 
           NO COMMENTS (MANDATORY): never add a comment to any file except a short #title/topic of a few words when it is strictly necessary. If any other comment exists anywhere in the repo, remove it fully.
@@ -117,7 +117,7 @@ jobs:
           If they list new or retired models, update tools/model-rank.txt and opencode.json.
           4. Search the web for the latest Arch Linux changes: archlinux.org/news for package renames, migrations and removals, pacman and makepkg changes, AUR rule changes. Use the websearch tool. If it fails once, do not retry it. Use bash instead: curl --max-time 60 -fsSL https://archlinux.org/news/feed/ and gh api on the upstream repos. A failed search never stops the run.
           5. Load the skills from .opencode/skills when their description fits: senior-review (every change), root-cause-foresight (after every fix), web-research (before you search), arch-package-update (package updates), pkgbuild-style (any PKGBUILD edit). Add a fitting skill from https://github.com/mattpocock/skills if it exists. A missing skill never blocks you.
-          6. Update every package in this repo (rootapp-bin and every other directory with a PKGBUILD) to its latest upstream release. Follow the arch-package-update skill: new upstream version means pkgver changes and pkgrel=1, a packaging-only change means pkgrel+1, refresh sha256sums from the distfile you actually downloaded - never guess a hash. One broken package must not block the others. Never answer that you cannot.
+          6. Update every package in this repo (every directory under packages/ with a PKGBUILD, e.g. packages/rootapp-bin) to its latest upstream release. Follow the arch-package-update skill: new upstream version means pkgver changes and pkgrel=1, a packaging-only change means pkgrel+1, refresh sha256sums from the distfile you actually downloaded - never guess a hash. One broken package must not block the others. Never answer that you cannot.
           7. Review your own setup: .github/workflows/opencode-schedule.yml, AGENTS.md, opencode.json, tools/ and .opencode/skills. Fix every real flaw. Before you push any change under .github/workflows, run bash tools/check-workflows.sh and push only if it prints WORKFLOW VALIDATION PASSED.
           8. Improve the packaging. Pick the single most valuable item per run: a correctness or security fix for a PKGBUILD (pkgbuild-style), a dependency set re-derived from the payload, or a simplification. Give it a source. Then apply root-cause-foresight to every fix you made this run. One concern per commit. No comments except a short evidence note.
           8a. DESKTOP-INTEGRATION FEATURE TEARDOWN (mandatory, every run). A depends= list that resolves is not a working application: users report features dying at runtime - a file picker that never opens, a tray icon that never appears, voice devices that stay empty - and each one is a missing runtime SERVICE, not a missing library. Do this for every package you touch, plus a rotating sample of at least 5 others.
@@ -195,8 +195,7 @@ jobs:
         id: pkgs
         shell: bash
         run: |
-          changed=$(git diff --name-only "$GITHUB_SHA" HEAD -- 'PKGBUILD' '*/PKGBUILD' \
-            | cut -d/ -f1 | sort -u | tr '\n' ' ' | sed 's/ $//' || true)
+          changed=$(git diff --name-only "$GITHUB_SHA" HEAD -- packages | grep '/PKGBUILD$' | cut -d/ -f1-2 | sort -u | tr '\n' ' ' | sed 's/ $//' || true)
           echo "changed: ${changed:-(none)}"
           echo "pkgs=$changed" >> "$GITHUB_OUTPUT"
 

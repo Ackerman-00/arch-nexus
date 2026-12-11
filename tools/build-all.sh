@@ -4,7 +4,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
 
 IMAGE="${ARCH_BUILD_IMAGE:-archlinux:latest}"
 
-mapfile -t PKGS < <(find . -mindepth 1 -maxdepth 2 -name PKGBUILD -not -path './.git/*' \
+mapfile -t PKGS < <(find packages -name PKGBUILD \
   | sed 's|^\./||; s|/PKGBUILD$||' | sort)
 if [ "${#PKGS[@]}" -eq 0 ]; then
   echo "FAIL: no PKGBUILDs found in this repo"
@@ -28,6 +28,7 @@ for pkg in "${PKGS[@]}"; do
     pacman -Syu --noconfirm --needed base-devel sudo python desktop-file-utils >/dev/null
     useradd -m builder
     echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
+    mkdir -p "/tmp/$(dirname "$pkg")"
     cp -r "/repo/$pkg" "/tmp/$pkg"
     chown -R builder:builder "/tmp/$pkg"
     cd "/tmp/$pkg"
