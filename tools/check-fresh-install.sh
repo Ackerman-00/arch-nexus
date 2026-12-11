@@ -119,6 +119,12 @@ echo "== AUR publish detection is version-compared (self-healing) =="
 grep -q "aur.archlinux.org/rpc" .github/workflows/opencode-schedule.yml \
   && ok "publish detection compares repo versions against live AUR" || fail "publish detection is diff-based - a failed AUR push would strand the bump unpublished forever"
 
+echo "== launch smoke wired =="
+test -x tools/launch-smoke.sh \
+  && ok "tools/launch-smoke.sh present and executable" || fail "tools/launch-smoke.sh missing/not executable"
+grep -q "launch-smoke" .github/workflows/opencode-schedule.yml \
+  && ok "scheduler prompt runs launch-smoke" || fail "prompt does not run launch-smoke.sh"
+
 if [ "$FAIL" -ne 0 ]; then
   echo "FRESH-INSTALL CHECK FAILED"
   exit 1

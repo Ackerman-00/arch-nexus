@@ -29,6 +29,7 @@ In the owner's absence the scheduler IS the owner of this repo: `FULL_REPO_ACCES
 - Before it: `bash tools/check-fresh-install.sh` and `bash tools/check-arch-news.sh` - fix every FAIL; never weaken a check to pass. Run `bash tools/teardown.sh` before the build (independent download/hash/internal-version proof per package) and quote its TEARDOWN lines in the teardown relay rows.
 - Run exactly: `bash tools/build-all.sh`
 - It builds every PKGBUILD in a clean `archlinux:latest` container (fresh pull, `pacman -Syu`, non-root builder, `makepkg -s`).
+- GUI launch smoke: `bash tools/launch-smoke.sh` installs the built package in the same clean container and launches its `.desktop` Exec under xvfb + a dbus session for 20s (PASS = still running, no sandbox/loader FATAL; INCONCLUSIVE recorded honestly). No QEMU/VMs - hosted-runner KVM is unsupported and flaky; container + xvfb is the in-environment proof (see `container-validation` skill).
 - Nothing weaker counts as proof: not `shellcheck`, not `makepkg --printsrcinfo`, not a parse, not `makepkg --verysketchy`.
 - If it fails: read the error, fix it, run it again. After 5 failed tries run `git checkout -- .` and write `status: failed` in the relay.
 - If you must change the container recipe, save the working recipe as a `docker:` line in `.opencode-relay.md` and reuse it next run.

@@ -17,3 +17,4 @@ description: Validate Arch packages in clean containers - build-all.sh, teardown
 - Non-root builder only (`runuser -u builder`); sudo inside the container is for `pacman` installs during setup, never for the build itself.
 - Headless limits are stated, not hidden: GUI launch, tray, portals and audio cannot be proven in CI - record them `not-verifiable` with the reason in teardown rows, exactly as the relay already does.
 - Save any changed container recipe as the relay `docker:` line and reuse it next run.
+- Launch proof is `tools/launch-smoke.sh` (xvfb + dbus-run-session, 20s, still-running = PASS, sandbox/loader FATAL = FAIL, early exit = INCONCLUSIVE). No QEMU on hosted runners: `/dev/kvm` is undocumented/unsupported there and AWS-hosted runners show VM-entry failures (runner-images #15441, Dec 2026) - container + Xvfb is the Electron/Tauri-standard CI route.
