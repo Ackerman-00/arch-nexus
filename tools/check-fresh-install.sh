@@ -136,6 +136,21 @@ echo "== AUR publish detection is version-compared (self-healing) =="
 grep -q "aur.archlinux.org/rpc" .github/workflows/opencode-schedule.yml \
   && ok "publish detection compares repo versions against live AUR" || fail "publish detection is diff-based - a failed AUR push would strand the bump unpublished forever"
 
+#portal-backends:frontend-without-backend-leaves-file-picker-dead
+echo "== portal backend optdepends =="
+portal_bad=0
+for p in packages/*/PKGBUILD; do
+  if grep -q "'xdg-desktop-portal:" "$p" && ! grep -q "'xdg-desktop-portal-" "$p"; then
+    echo "FAIL $p declares xdg-desktop-portal frontend but no backend optdep"
+    portal_bad=1
+  fi
+done
+if [ "$portal_bad" -eq 0 ]; then
+  ok "portal frontend optdeps ship a backend"
+else
+  fail "portal frontend without backend (see above)"
+fi
+
 echo "== launch smoke wired =="
 test -x tools/launch-smoke.sh \
   && ok "tools/launch-smoke.sh present and executable" || fail "tools/launch-smoke.sh missing/not executable"
