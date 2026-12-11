@@ -11,7 +11,10 @@ A `PKGBUILD` with a fixed `pkgver` and `sha256sums` never changes by itself. You
 
 - `find packages -name PKGBUILD` and read each one.
 - Write a list: name, current pkgver-pkgrel, upstream source (distfile URL / GitHub repo).
-- Known: `packages/rootapp-bin` (AppImage from installer.rootapp.com, no GitHub release feed - the version comes from `X-AppImage-Version` inside the AppImage's `.desktop`, which `prepare()` also verifies against `pkgver`).
+- Known:
+  - `packages/rootapp-bin` (AppImage from installer.rootapp.com, no GitHub release feed - the version comes from `X-AppImage-Version` inside the AppImage's `.desktop`, which `prepare()` also verifies against `pkgver`).
+  - `packages/nimbra-bin` (GitHub nimbra-mail/desktop releases, amd64 deb; `prepare()` tar-extracts the deb and verifies the control Version against `pkgver`).
+  - `packages/openchamber-desktop-bin` (GitHub openchamber/openchamber releases, linux-amd64 deb plus the upstream LICENSE at the same tag; `prepare()` verifies the deb control Version and patchelf-fixes RUNPATHs under `resources/app.asar.unpacked`).
 
 ## 2. Update each package. Use the first method that works
 

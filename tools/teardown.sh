@@ -19,7 +19,7 @@ fail=0
 for pkg in "${PKGS[@]}"; do
   echo "== teardown $pkg =="
   if docker run --rm -v "$PWD":/repo:ro -e pkg="$pkg" "$IMAGE" bash -euo pipefail -c '
-    pacman -Sy --noconfirm --needed base-devel curl file desktop-file-utils >/dev/null 2>&1
+    pacman -Sy --noconfirm --needed base-devel curl file desktop-file-utils xz >/dev/null 2>&1
     source "/repo/$pkg/PKGBUILD"
     src_url=${source[0]##*::}
     work=$(mktemp -d)
@@ -40,6 +40,21 @@ for pkg in "${PKGS[@]}"; do
       find squashfs-root -type f -print0 | while IFS= read -r -d "" f; do readelf -d "$f" 2>/dev/null; done \
         | grep -oE "NEEDED.*\\[[^]]+\\]" | sort -u | head -n 40 || true
     fi
+    case "$src_url" in
+      *.deb)
+        mkdir -p deb-extract deb-control deb-data
+        ar x --output deb-extract distfile
+        for c in deb-extract/control.tar.*; do tar -xf "$c" -C deb-control; done
+        for c in deb-extract/data.tar.*; do tar -xf "$c" -C deb-data; done
+        internal=$(sed -n "s/^Version:[[:space:]]*//p" deb-control/control 2>/dev/null | head -n 1)
+        [ -n "$internal" ] || { echo "FAIL $pkgname: no Version in deb control"; exit 1; }
+        [ "$internal" = "$pkgver" ] || { echo "FAIL $pkgname: payload is $internal but PKGBUILD pkgver is $pkgver"; exit 1; }
+        for d in deb-data/usr/share/applications/*.desktop; do [ -f "$d" ] && desktop-file-validate "$d"; done
+        echo "DT_NEEDED union (evidence):"
+        find deb-data -type f -print0 | while IFS= read -r -d "" f; do readelf -d "$f" 2>/dev/null; done \
+          | grep -oE "NEEDED.*\\[[^]]+\\]" | sort -u | head -n 40 || true
+        ;;
+    esac
     echo "TEARDOWN $pkgname PASS pkgver=$pkgver sha256=OK internal=$internal"
   '; then
     echo "OK   teardown $pkg"

@@ -55,7 +55,7 @@ else
   ok "no --no-sandbox in PKGBUILDs"
 fi
 for p in packages/*/PKGBUILD; do
-  if grep -q "AppImage\|squashfs-root" "$p" && ! grep -q "rm -f .*chrome-sandbox" "$p"; then
+  if grep -q "AppImage\|squashfs-root\|/opt/" "$p" && ! grep -q "rm -f .*chrome-sandbox" "$p"; then
     fail "$p ships an Electron-style payload but does not remove chrome-sandbox (userns sandbox fallback)"
   fi
 done
