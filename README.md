@@ -6,6 +6,11 @@ scheduler workflow (the agent step never touches AUR credentials).
 
 ```
 packages/
+  freebuff-desktop-bin/
+                       Freebuff desktop (MIT, Electron), repacked from the
+                       upstream amd64 deb under /opt with a freebuff-desktop
+                       launcher (the freebuff name stays with the CLI);
+                       AUR: freebuff-desktop-bin
   nimbra-bin/          Nimbra mail client (MIT), repacked from the upstream
                        amd64 deb; AUR: nimbra-bin
   openchamber-desktop-bin/
