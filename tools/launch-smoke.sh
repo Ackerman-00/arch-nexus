@@ -47,8 +47,8 @@ for pkg in "${PKGS[@]}"; do
     export HOME=/tmp/smoke-home
     mkdir -p "$HOME" "${XDG_RUNTIME_DIR:-/tmp/smoke-runtime}"
     export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/smoke-runtime}"
-    timeout 20 xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- "$exe" > /tmp/launch.log 2>&1
-    rc=$?
+    rc=0
+    timeout 20 xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- "$exe" > /tmp/launch.log 2>&1 || rc=$?
     if grep -qiE "setuid_sandbox_host|missing shared library|cannot open shared object|Segmentation fault" /tmp/launch.log; then
       echo "LAUNCH $pkg FAIL fatal markers in launch log:"
       grep -iE "setuid_sandbox_host|missing shared library|cannot open shared object|Segmentation fault" /tmp/launch.log | head -5

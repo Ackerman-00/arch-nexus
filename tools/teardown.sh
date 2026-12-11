@@ -28,7 +28,7 @@ for pkg in "${PKGS[@]}"; do
     printf "%s  %s\n" "${sha256sums[0]}" distfile | sha256sum -c --status \
       || { echo "FAIL $pkgname: distfile sha256 does not match PKGBUILD"; exit 1; }
     internal="$pkgver"
-    magic=$(dd if=distfile bs=1 skip=8 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
+    magic=$(dd if=distfile bs=1 skip=8 count=2 2>/dev/null | od -An -tx1 | tr -d " \n")
     if [ "$magic" = "4149" ]; then
       chmod +x distfile
       ./distfile --appimage-extract >/dev/null 2>&1

@@ -33,7 +33,7 @@ for pkg in "${PKGS[@]}"; do
     chown -R builder:builder "/tmp/$pkg"
     cd "/tmp/$pkg"
     runuser -u builder -- makepkg -sC --noconfirm
-    find "/tmp/$pkg/pkg" -path '*/usr/share/applications/*.desktop' -type f -print0 \
+    find "/tmp/$pkg/pkg" -path "*/usr/share/applications/*.desktop" -type f -print0 \
       | xargs -0 -r desktop-file-validate
     python3 /repo/tools/check-payload-deps.py "/tmp/$pkg"
   '; then

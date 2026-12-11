@@ -98,6 +98,23 @@ print("OK   no comment block over 2 lines in PKGBUILDs/tools" if not bad else f"
 sys.exit(1 if bad else 0)
 PY
 
+#docker-c-quoting:single-quote-inside-breaks-the-container-script
+echo "== docker -c quoting =="
+python3 - <<'PY' || FAIL=1
+import glob, re, sys
+bad = []
+for f in sorted(glob.glob("tools/*.sh")):
+    for m in re.finditer(r"-c '\n(.*?)\n\s*'", open(f).read(), re.S):
+        if "'" in m.group(1):
+            bad.append(f + ": stray single quote")
+        if re.search(r"(?m)^\s+rc=\$\?\s*$", m.group(1)):
+            bad.append(f + ": bare rc=$? under set -e never runs")
+for b in bad:
+    print("FAIL docker -c hazard:", b)
+print("OK   no stray single quote in docker -c blocks" if not bad else "FAIL docker -c quoting")
+sys.exit(1 if bad else 0)
+PY
+
 echo "== model-rank benchmark re-read freshness =="
 python3 - <<'PY' || FAIL=1
 import datetime, re, sys
