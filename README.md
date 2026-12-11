@@ -6,6 +6,14 @@ scheduler workflow (the agent step never touches AUR credentials).
 
 ```
 packages/
+  nimbra-bin/          Nimbra mail client (MIT), repacked from the upstream
+                       amd64 deb; AUR: nimbra-bin
+  openchamber-desktop-bin/
+                       OpenChamber desktop (MIT, Electron), repacked from
+                       the upstream amd64 deb under /opt with an
+                       openchamber-desktop launcher (the openchamber name
+                       stays with the @openchamber/web CLI);
+                       AUR: openchamber-desktop-bin
   rootapp-bin/         Root App (proprietary Discord alternative), repacked
                        from the upstream AppImage; AUR: rootapp-bin
 tools/                 build-all (clean archlinux:latest container proof),
