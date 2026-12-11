@@ -97,6 +97,7 @@ prepare() {
 package() {
     install -dm755 "${pkgdir}/opt/${pkgname}"
     cp -a "${srcdir}/squashfs-root/." "${pkgdir}/opt/${pkgname}/"
+    rm -f "${pkgdir}/opt/${pkgname}/chrome-sandbox"
 
     rm -f "${pkgdir}/opt/${pkgname}/usr/bin/Root.dbg"
     rm -f "${pkgdir}/opt/${pkgname}/usr/bin/UpdateNix"

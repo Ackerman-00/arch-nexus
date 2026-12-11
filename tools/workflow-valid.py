@@ -18,7 +18,7 @@ def values():
     try:
         frag = json.load(open(path))
     except (OSError, ValueError):
-        return {}
+        return None
     return {k: set(v) for k, v in frag.get("scopes", {}).items()}
 
 
@@ -31,6 +31,8 @@ def problems(path):
     if not isinstance(doc, dict):
         return ["not a mapping"]
     vals = values()
+    if vals is None:
+        return ["permissions schema missing or unreadable - cannot validate scopes (fail closed)"]
     keys = set(vals) or VALID_KEYS
     blocks = []
     if isinstance(doc.get("permissions"), dict):

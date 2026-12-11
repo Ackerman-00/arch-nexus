@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
+# model-cascade.sh - free-model chain from live catalog + benchmark-ranked model-rank.txt
+# retired ids dropped, new ids appended and announced on stderr for re-ranking
 set -uo pipefail
 
 CATALOG="${OC_MODELS_URL:-https://opencode.ai/inference/v1/models}"
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 RANK_FILE="${OC_MODEL_RANK:-$HERE/model-rank.txt}"
+# Owner veto: never used by the CI cascade.
 EXCLUDE=" glm-5.3-flash-free jev-1.13-free "
 
 live=$(curl -sS --max-time 30 "$CATALOG" 2>/dev/null | python3 -c '
@@ -27,7 +30,7 @@ if [ -f "$RANK_FILE" ]; then
   done < "$RANK_FILE"
 fi
 
-is_live() { printf '%s\n' "$live" | grep -qxF -- "$1"; }
+is_live() { grep -qxF -- "$1" <<<"$live"; }
 is_ranked() {
   local r
   for r in ${rank+"${rank[@]}"}; do
@@ -67,20 +70,7 @@ if [ "${#new[@]}" -gt 0 ]; then
   echo "NEW FREE MODELS (not ranked yet - research and rank them): ${new[*]}" >&2
 fi
 if [ "${#retired[@]}" -gt 0 ]; then
-  echo "RETIRED FREE MODELS (drop them from tools/model-rank.txt): ${retired[*]}" >&2
-fi
-if [ -n "$live" ] && [ -f "$HERE/../opencode.json" ]; then
-  cfg_retired=$(python3 -c '
-import json, sys
-try:
-    cfg = json.load(open(sys.argv[1]))
-except Exception:
-    sys.exit(0)
-models = cfg.get("providers", {}).get("opencode", {}).get("models", {})
-live = set(sys.argv[2:])
-print(" ".join(m for m in models if m not in live))
-' "$HERE/../opencode.json" $live)
-  [ -z "$cfg_retired" ] || echo "RETIRED IN opencode.json (drop them): $cfg_retired" >&2
+  echo "RETIRED FREE MODELS (catalog stopped serving them - drop them from tools/model-rank.txt): ${retired[*]}" >&2
 fi
 
 for id in "${chain[@]}"; do printf 'opencode/%s\n' "$id"; done

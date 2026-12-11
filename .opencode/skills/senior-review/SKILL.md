@@ -1,6 +1,6 @@
 ---
 name: senior-review
-description: Peak-quality, no-slop engineering rules for every change in this repo - smallest correct diff, no invented or guessed dependencies, no comments except a short evidence note, self-review before commit. Use on every change, before every commit.
+description: Peak-quality, no-slop engineering rules for every change in this repo - smallest correct diff, no invented or guessed dependencies, short-label comments only, self-review before commit. Use on every change, before every commit.
 ---
 
 # Senior review, no slop
@@ -16,7 +16,7 @@ description: Peak-quality, no-slop engineering rules for every change in this re
 - Smallest diff that fixes the root cause. One concern per commit.
 - No feature nobody asked for. No wrapper with one caller. No dead code. No TODO.
 - Names say what the code does. That is the documentation.
-- Comments: only short evidence notes of the form the `rootapp-bin` PKGBUILD header uses - what was verified, how, on which date. Never a comment that just restates the line below it. Never commented-out code.
+- Comments: short `#topic` labels only - one line naming a constraint the code cannot show. Evidence notes in the `packages/rootapp-bin` PKGBUILD header form (what was verified, how, which date) are the model. No narratives, dated logs, banners, restated code or commented-out code.
 - Sorted, deduplicated `depends=()` array, one package per line.
 
 ## Self-review before commit

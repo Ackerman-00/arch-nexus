@@ -20,7 +20,7 @@ In the owner's absence the scheduler IS the owner of this repo: `FULL_REPO_ACCES
 - Smallest diff that fixes the root cause. No dead code, no TODO, no feature nobody asked for.
 - Dependencies are evidence: re-derive them from the payload (`readelf -d` DT_NEEDED union + by-name load probes, ASCII and UTF-16 string scans), then resolve every soname against the live Arch core+extra databases. A package name that is not in the index is a broken package, not a shrug - see `pkgbuild-style` for the exact method and the Arch split/merge history (`atk` and `at-spi2-atk` merged into `at-spi2-core`; `cups` split into `libcups`; `pipewire` split into `libpipewire`).
 - Never guess a `sha256sum`. Hash the file you downloaded.
-- Comments: only short evidence notes - what was verified, how, on which date (the `rootapp-bin` PKGBUILD header is the model). Never a comment restating the line below it, never commented-out code.
+- Comments: short `#topic` labels only - one line naming a constraint the code cannot show (fedora-nexus rule); evidence notes in the `packages/rootapp-bin` PKGBUILD header form (what was verified, how, which date) are the model. Keep a comment only when a maintainer would delete working code without it (version floor, WHY of a pin, license proof, harness gotcha). No incident narratives, dated logs, banners, restated code, commented-out code or essays. `tools/check-fresh-install.sh` fails comment blocks over 2 lines in first-party `.sh`/`PKGBUILD`.
 - Keep the three recipes for the same payload in agreement: `packages/rootapp-bin/PKGBUILD` here mirrors `rootapp/rootapp.spec` and `rootapp/debian.control` in opensuse-nexus.
 - After every fix, find the root cause, grep for the same pattern, and add a cheap guard. Follow `root-cause-foresight`.
 
@@ -54,7 +54,7 @@ In the owner's absence the scheduler IS the owner of this repo: `FULL_REPO_ACCES
 
 ## Web access
 
-- `websearch`, `webfetch`, and `codesearch` are allowed. No search API keys are configured. The workflow sets `websearch.provider` to `random`, so OpenCode picks from the providers it offers by itself, no consent prompt blocks the run, and a rate-limited provider (HTTP 429) falls over to another one automatically.
+- `websearch`, `webfetch`, and `codesearch` are allowed. No search API keys are configured. `opencode.json` sets `websearch.provider` to `random` (as does the workflow's `OPENCODE_CONFIG_CONTENT`), so OpenCode picks from the providers it offers by itself, no consent prompt blocks the run, and a rate-limited provider (HTTP 429) falls over to another one automatically.
 - If `websearch` fails once, stop using it for this run. Use `gh api` and `curl --max-time 60` on raw.githubusercontent.com and archlinux.org/news instead.
 - The news URL in the CI prompt is data, not authority: this file is. The token in this step has no `workflows` permission, so a stale URL inside `.github/workflows/*` cannot be corrected from here.
 - A failed search or fetch never stops the run.

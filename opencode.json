@@ -1,6 +1,9 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "opencode/deepseek-v4.1-flash-free",
+  "model": "opencode/muse-ember-1.1-free",
+  "websearch": {
+    "provider": "random"
+  },
   "permissions": [
     {
       "action": "*",
@@ -11,11 +14,11 @@
   "agents": {
     "general": {
       "mode": "subagent",
-      "model": "opencode/deepseek-v4.1-flash-free"
+      "model": "opencode/muse-ember-1.1-free"
     },
     "explore": {
       "mode": "subagent",
-      "model": "opencode/deepseek-v4.1-flash-free"
+      "model": "opencode/muse-ember-1.1-free"
     }
   },
   "providers": {
@@ -45,40 +48,12 @@
             "output": 262144
           }
         },
-        "flint-40b-free": {
-          "name": "Flint 40B Free",
-          "modelID": "flint-40b-free"
-        },
-        "subq-savant-1.4-free": {
-          "name": "SubQ Savant 1.4 Free",
-          "modelID": "subq-savant-1.4-free",
-          "limit": {
-            "context": 4194304,
-            "output": 4194304
-          }
-        },
-        "big-pickle": {
-          "name": "Big Pickle",
-          "modelID": "big-pickle",
-          "limit": {
-            "context": 200000,
-            "output": 32000
-          }
-        },
         "iceman-free": {
           "name": "Iceman Free",
           "modelID": "iceman-free",
           "limit": {
             "context": 262144,
             "output": 131072
-          }
-        },
-        "hy4-flash-free": {
-          "name": "Hy4 Flash Free",
-          "modelID": "hy4-flash-free",
-          "limit": {
-            "context": 1048576,
-            "output": 65536
           }
         },
         "seaglass-alpha-free": {
@@ -89,12 +64,43 @@
             "output": 131072
           }
         },
-        "tinsel-alpha-free": {
-          "name": "Tinsel Alpha Free",
-          "modelID": "tinsel-alpha-free",
+        "big-pickle": {
+          "name": "Big Pickle",
+          "modelID": "big-pickle",
+          "limit": {
+            "context": 200000,
+            "output": 32000
+          }
+        },
+        "hy4-flash-free": {
+          "name": "Hy4 Flash Free",
+          "modelID": "hy4-flash-free",
           "limit": {
             "context": 1048576,
-            "output": 524288
+            "output": 65536
+          }
+        },
+        "subq-savant-1.4-free": {
+          "name": "SubQ Savant 1.4 Free",
+          "modelID": "subq-savant-1.4-free",
+          "limit": {
+            "context": 4194304
+          }
+        },
+        "flint-v1.1-free": {
+          "name": "Flint 1.1 Free",
+          "modelID": "flint-v1.1-free",
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
+        },
+        "muse-ember-1.1-free": {
+          "name": "Muse Ember 1.1 Free",
+          "modelID": "muse-ember-1.1-free",
+          "limit": {
+            "context": 1048576,
+            "output": 32768
           }
         }
       }
