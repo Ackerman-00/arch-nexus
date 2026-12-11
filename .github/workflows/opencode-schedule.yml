@@ -34,6 +34,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Configure git auth for pushes
         run: |

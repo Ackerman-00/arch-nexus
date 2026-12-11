@@ -4,7 +4,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
 
 IMAGE="${ARCH_BUILD_IMAGE:-archlinux:latest}"
 
-mapfile -t PKGS < <(find packages -name PKGBUILD \
+mapfile -t PKGS < <(find packages -name PKGBUILD -not -path '*/src/*' -not -path '*/pkg/*' \
   | sed 's|^\./||; s|/PKGBUILD$||' | sort)
 if [ "${#PKGS[@]}" -eq 0 ]; then
   echo "FAIL: no PKGBUILDs found in this repo"

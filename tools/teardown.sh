@@ -5,7 +5,7 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
 
 IMAGE="${ARCH_BUILD_IMAGE:-archlinux:latest}"
-mapfile -t PKGS < <(find packages -name PKGBUILD | sed 's|/PKGBUILD$||' | sort)
+mapfile -t PKGS < <(find packages -name PKGBUILD -not -path '*/src/*' -not -path '*/pkg/*' | sed 's|/PKGBUILD$||' | sort)
 if [ "${#PKGS[@]}" -eq 0 ]; then
   echo "FAIL: no PKGBUILDs found under packages/"
   exit 1
@@ -19,7 +19,7 @@ fail=0
 for pkg in "${PKGS[@]}"; do
   echo "== teardown $pkg =="
   if docker run --rm -v "$PWD":/repo:ro -e pkg="$pkg" "$IMAGE" bash -euo pipefail -c '
-    pacman -Sy --noconfirm --needed base-devel curl desktop-file-utils >/dev/null 2>&1
+    pacman -Sy --noconfirm --needed base-devel curl file desktop-file-utils >/dev/null 2>&1
     source "/repo/$pkg/PKGBUILD"
     src_url=${source[0]##*::}
     work=$(mktemp -d)
@@ -28,7 +28,8 @@ for pkg in "${PKGS[@]}"; do
     printf "%s  %s\n" "${sha256sums[0]}" distfile | sha256sum -c --status \
       || { echo "FAIL $pkgname: distfile sha256 does not match PKGBUILD"; exit 1; }
     internal="$pkgver"
-    if file distfile | grep -qi appimage; then
+    magic=$(dd if=distfile bs=1 skip=8 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
+    if [ "$magic" = "4149" ]; then
       chmod +x distfile
       ./distfile --appimage-extract >/dev/null 2>&1
       internal=$(sed -n "s/^X-AppImage-Version=//p" squashfs-root/*.desktop 2>/dev/null | head -n 1)

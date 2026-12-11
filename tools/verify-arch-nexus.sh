@@ -71,7 +71,17 @@ for repo in ("core", "extra"):
                     continue
                 pkg = re.sub(r"-[^-]+-[^-]+$", "", m.name.split("/")[0])
                 fh = tf.extractfile(m)
-                ships[pkg] = sum(1 for line in fh if line.strip() and not line.startswith(b"%"))
+                in_files = False
+                count = 0
+                for line in fh:
+                    if line.strip() == b"%FILES%":
+                        in_files = True
+                        continue
+                    if line.startswith(b"%"):
+                        in_files = False
+                    elif in_files and line.strip():
+                        count += 1
+                ships[pkg] = count
         fetched.add(repo)
     except Exception as exc:
         print("WARN: %s.files unavailable (%s)" % (repo, exc))

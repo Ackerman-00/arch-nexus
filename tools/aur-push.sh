@@ -81,6 +81,11 @@ for dir in "$@"; do
     continue
   fi
   cp "$pkgbuild" "$work/"
+  for f in "$dir"/*; do
+    [ -f "$f" ] || continue
+    case "$(basename "$f")" in PKGBUILD|*.pkg.tar.*|.SRCINFO) continue;; esac
+    cp "$f" "$work/"
+  done
   for f in "$dir"/*.install "$dir"/*.patch "$dir"/*.diff; do
     [ -f "$f" ] && cp "$f" "$work/"
   done
