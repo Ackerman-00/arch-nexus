@@ -2,7 +2,7 @@
 # depends: DT_NEEDED union + by-name loads (libsecret-1.so.0, libnotify.so.4, libEGL.so.1, libGL.so.1, libfontconfig.so.1, xdg-open) from OpenChamber 2.9.1 amd64 deb, resolved against core+extra 2026-12-11
 pkgname=openchamber-desktop-bin
 pkgver=2.9.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Agentic Development Environment based on OpenCode AI agent"
 arch=('x86_64')
 url="https://openchamber.dev"
@@ -59,8 +59,8 @@ prepare() {
     rm -rf "${srcdir}/extract"
     mkdir -p "${srcdir}/extract"
     ar x --output "${srcdir}/extract" "$deb"
-    tar -xf "${srcdir}/extract/data.tar.xz" -C "${srcdir}/extract"
-    tar -xf "${srcdir}/extract/control.tar.xz" -C "${srcdir}/extract"
+    for c in "${srcdir}/extract"/control.tar.*; do tar -xf "$c" -C "${srcdir}/extract"; done
+    for c in "${srcdir}/extract"/data.tar.*; do tar -xf "$c" -C "${srcdir}/extract"; done
 
     shipped=$(sed -n 's/^Version:[[:space:]]*//p' "${srcdir}/extract/control" | head -n 1)
     if [ "$shipped" != "$pkgver" ]; then

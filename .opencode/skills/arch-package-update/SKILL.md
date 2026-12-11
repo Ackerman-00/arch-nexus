@@ -15,6 +15,7 @@ A `PKGBUILD` with a fixed `pkgver` and `sha256sums` never changes by itself. You
   - `packages/rootapp-bin` (AppImage from installer.rootapp.com, no GitHub release feed - the version comes from `X-AppImage-Version` inside the AppImage's `.desktop`, which `prepare()` also verifies against `pkgver`).
   - `packages/nimbra-bin` (GitHub nimbra-mail/desktop releases, amd64 deb; `prepare()` tar-extracts the deb and verifies the control Version against `pkgver`).
   - `packages/openchamber-desktop-bin` (GitHub openchamber/openchamber releases, linux-amd64 deb plus the upstream LICENSE at the same tag; `prepare()` verifies the deb control Version and patchelf-fixes RUNPATHs under `resources/app.asar.unpacked`).
+  - `packages/freebuff-desktop-bin` (GitHub CodebuffAI/codebuff-community `freebuff-desktop-v<ver>` tags - the repo's generic latest tag is a different product line - linux-amd64 deb plus the upstream LICENSE at the same tag; `prepare()` verifies the deb control Version). Deb members are extracted by wildcard (`control.tar.*`/`data.tar.*`): upstream compression varies (xz vs gz).
 
 ## 2. Update each package. Use the first method that works
 
