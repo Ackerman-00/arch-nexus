@@ -28,5 +28,22 @@ for dir in .opencode/skills/*/; do
     fail=1
   }
 done
+#skill-pins:agents-authoritative-workflow-copy-may-lag
+python3 - <<'PY' || fail=1
+import re, sys
+
+def pins(path):
+    return set(re.findall(r"@([0-9a-f]{7,40})\b", open(path).read()))
+
+agents = pins("AGENTS.md")
+workflow = pins(".github/workflows/opencode-schedule.yml")
+if not agents:
+    print("FAIL AGENTS.md names no mirror skill pins (@<sha>)")
+    sys.exit(1)
+if agents != workflow:
+    print(f"WARN skill pins diverge: AGENTS={sorted(agents)} workflow={sorted(workflow)} (workflow needs workflows permission to fix; AGENTS.md is authoritative)")
+else:
+    print("OK   skill pins agree AGENTS/workflow")
+PY
 [ "$fail" -eq 0 ] && echo "OK   skill list matches .opencode/skills"
 exit "$fail"
