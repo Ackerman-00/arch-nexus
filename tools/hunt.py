@@ -24,9 +24,19 @@ def hunt(cat, ok, detail):
 
 
 def fetch(url, method="GET"):
-    req = urllib.request.Request(url, headers=UA, method=method)
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.status, r.headers, r.read() if method == "GET" else b""
+    #news-retry: transient TLS EOF to archlinux.org must not fail the hunt instantly
+    import time
+    last = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers=UA, method=method)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.status, r.headers, r.read() if method == "GET" else b""
+        except Exception as exc:
+            last = exc
+            if attempt < 2:
+                time.sleep(5)
+    raise last
 
 
 # news: newest Arch items, read before updating anything (rolling release)
