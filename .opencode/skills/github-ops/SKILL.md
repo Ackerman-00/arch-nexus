@@ -21,5 +21,5 @@ description: GitHub operations inside this repo's token-scoped automation - comm
 
 - `git fetch origin` before build decisions; reconcile commits that landed on `main` mid-run (rebase, verify, never discard or revert silently).
 - One concern per commit; packaging bumps are `chore: <name> <old> -> <new>`.
-- Issues: read the full thread before acting; close only with evidence pasted (build output, checksums, teardown rows).
+- Issues/PRs: the queue is yours every run (AGENTS.md "Issue and PR queue") - read the full thread before acting; comment once per run with the verdict; close or merge only with evidence pasted (build output, checksums, teardown rows). Workflow files are yours to push with `FULL_REPO_ACCESS_TOKEN` after `check-workflows.sh` PASSED - never cite the old token limitation without a fresh rejection probe.
 - Never push to `aur.archlinux.org` yourself - no AUR credentials exist in the agent step, by design.

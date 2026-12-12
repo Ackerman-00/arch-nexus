@@ -24,7 +24,8 @@ packages/
 tools/                 build-all (clean archlinux:latest container proof),
                        aur-push (token-scoped, workflow only), checks
 .opencode/skills/      scheduler skills (arch-package-update, pkgbuild-style, …)
-.github/workflows/     opencode-schedule: the autonomous maintainer
+.github/workflows/     opencode-schedule: the autonomous maintainer (packages,
+                       issue/PR queue, AUR publish); opencode.yml: /oc on issues/PRs
 ```
 
 ## Build
