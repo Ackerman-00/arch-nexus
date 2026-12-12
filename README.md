@@ -11,6 +11,10 @@ packages/
                        upstream amd64 deb under /opt with a freebuff-desktop
                        launcher (the freebuff name stays with the CLI);
                        AUR: freebuff-desktop-bin
+  hatter-icon-theme-bin/
+                       Hatter rounded-square icon theme (GPL-3.0-or-later),
+                       built with build.sh from the upstream source tarball
+                       (base + colour + Yaru variants); AUR: hatter-icon-theme-bin
   nimbra-bin/          Nimbra mail client (MIT), repacked from the upstream
                        amd64 deb; AUR: nimbra-bin
   openchamber-desktop-bin/

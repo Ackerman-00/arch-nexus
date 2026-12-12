@@ -46,6 +46,18 @@ def payload_services(path):
     return services
 
 
+def payload_has_elf(path):
+    for dp, _, fs in os.walk(path):
+        for f in fs:
+            try:
+                with open(os.path.join(dp, f), "rb") as fh:
+                    if fh.read(4) == b"\x7fELF":
+                        return True
+            except OSError:
+                continue
+    return False
+
+
 def package_stems(pkg):
     try:
         out = subprocess.run(["pacman", "-Ql", pkg], capture_output=True, text=True, check=True).stdout
@@ -95,9 +107,13 @@ def main():
     for payload in payloads:
         stems |= payload_stems(payload)
         services |= payload_services(payload)
-    if not stems:
+    #data-only-payload:no-elf-means-no-soname-proof-applies
+    data_only = not stems and not any(payload_has_elf(p) for p in payloads)
+    if not stems and not data_only:
         print("FAIL %s: no shared library name found in the packaged payload" % build)
         return 1
+    if data_only:
+        deps = []
     bad = 0
     for dep in deps:
         name = re.split(r"[<>=:]", dep)[0].strip()
@@ -142,7 +158,10 @@ def main():
                 bad = 1
     if bad:
         return 1
-    print("OK   every library in depends and every service in optdepends is referenced by the payload")
+    if data_only:
+        print("OK   data-only payload (no ELF shipped): soname reference proof not applicable, service proof passed")
+    else:
+        print("OK   every library in depends and every service in optdepends is referenced by the payload")
     return 0
 
 

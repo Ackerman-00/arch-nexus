@@ -14,6 +14,7 @@ A `PKGBUILD` with a fixed `pkgver` and `sha256sums` never changes by itself. You
 - Known:
   - `packages/rootapp-bin` (AppImage from installer.rootapp.com, no GitHub release feed - the version comes from `X-AppImage-Version` inside the AppImage's `.desktop`, which `prepare()` also verifies against `pkgver`).
   - `packages/nimbra-bin` (GitHub nimbra-mail/desktop releases, amd64 deb; `prepare()` tar-extracts the deb and verifies the control Version against `pkgver`).
+  - `packages/hatter-icon-theme-bin` (GitHub Mibea/Hatter tag-only releases `V<ver>`, source tarball; `build()` runs upstream `build.sh --all` (needs `rsync` makedepend) and `package()` drops the dev helper + icon caches the pacman hook regenerates). Mirrors `hatter-icon-theme.spec` in fedora-nexus.
   - `packages/openchamber-desktop-bin` (GitHub openchamber/openchamber releases, linux-amd64 deb plus the upstream LICENSE at the same tag; `prepare()` verifies the deb control Version and patchelf-fixes RUNPATHs under `resources/app.asar.unpacked`).
   - `packages/freebuff-desktop-bin` (GitHub CodebuffAI/codebuff-community `freebuff-desktop-v<ver>` tags - the repo's generic latest tag is a different product line - linux-amd64 deb plus the upstream LICENSE at the same tag; `prepare()` verifies the deb control Version). Deb members are extracted by wildcard (`control.tar.*`/`data.tar.*`): upstream compression varies (xz vs gz).
 
