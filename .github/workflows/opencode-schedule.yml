@@ -156,7 +156,18 @@ jobs:
             echo "opencode run attempt with $model (${left}s left)"
             OCLOG="$RUNNER_TEMP/opencode-out.txt"
             MODEL="$model" timeout --signal=TERM --kill-after=60s "${left}s" \
-              opencode run --standalone --model "$model" --agent build "$PROMPT" 2>&1 | tee "$OCLOG" || true
+              opencode run --standalone --model "$model" --agent build "$PROMPT" 2>&1 | tee "$OCLOG"
+            rc=${PIPESTATUS[0]}
+            # success first (fedora-nexus parity): an agent transcript quoting the error
+            # strings (repo greps, prompt text) must never reclassify a completed run
+            if grep -qx "run_id: $RUN_ID" .opencode-relay.md 2>/dev/null && grep -qix "status: complete" .opencode-relay.md; then
+              exit 0
+            fi
+            if [ "$rc" -eq 0 ]; then
+              echo "=== $model exited 0 but .opencode-relay.md does not confirm run $RUN_ID complete - incomplete, trying next ==="
+              sleep 15
+              continue
+            fi
             if grep -qiE 'not available in (your|this) (country|region)|unavailable in (your|this) (country|region)|not supported in (your|this) (country|region)' "$OCLOG" 2>/dev/null; then
               echo "=== $model: not available in the runner region - skipping, no retry ==="
               region_hits=$((region_hits + 1))
@@ -169,14 +180,14 @@ jobs:
               sleep 5
               continue
             fi
+            # genuine auth rejection only reaches here (failed attempt, no relay):
+            # every cascade model shares the opencode provider, so stop (fedora-nexus parity)
             if grep -qi 'Reconnect OpenCode Console to continue' "$OCLOG" 2>/dev/null; then
               echo "=== $model: server answered 'Reconnect OpenCode Console to continue' - stopping cascade, no retry ==="
               auth_hits=$((auth_hits + 1))
               break
             fi
-            if grep -qx "run_id: $RUN_ID" .opencode-relay.md 2>/dev/null && grep -qix "status: complete" .opencode-relay.md; then
-              exit 0
-            fi
+            echo "=== $model failed rc=$rc - trying next model ==="
             sleep 15
           done
           if [ "$auth_hits" -gt 0 ]; then

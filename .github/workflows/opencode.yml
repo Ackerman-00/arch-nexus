@@ -140,13 +140,14 @@ jobs:
             MODEL="$model" timeout --signal=TERM --kill-after=60s 250m \
               opencode run --standalone --model "$model" --agent build "$PROMPT" 2>&1 | tee "$OCLOG"
             rc=${PIPESTATUS[0]}
-            if grep -qi 'Reconnect OpenCode Console to continue' "$OCLOG" 2>/dev/null; then
-              echo "=== $model: server answered Reconnect OpenCode Console to continue - stopping cascade ==="
-              exit 1
-            fi
+            # success first: transcript mentions of error strings must not reclassify a completed run
             if [ "$rc" -eq 0 ]; then
               echo "=== $model completed ==="
               exit 0
+            fi
+            if grep -qi 'Reconnect OpenCode Console to continue' "$OCLOG" 2>/dev/null; then
+              echo "=== $model: server answered Reconnect OpenCode Console to continue - stopping cascade ==="
+              exit 1
             fi
             echo "=== $model failed rc=$rc - trying next model ==="
             sleep 15
