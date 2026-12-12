@@ -4,6 +4,7 @@ exec python3 "$0" "$@"
 """
 """hunt.py - machine-checked hunt categories against live sources. Exit 1 = a FAIL line was printed."""
 import glob
+import json
 import re
 import subprocess
 import sys
@@ -79,6 +80,24 @@ try:
 except Exception:
     status = 0
 hunt("news-urls", live and not dead and status == 200, f"feeds/news present={live} dead-url-present={dead} HTTP={status}")
+
+# issues: live queue visibility (the agent owns triage per AGENTS.md Issue and PR queue)
+try:
+    def _gh_queue(args):
+        r = subprocess.run(["gh"] + args, capture_output=True, text=True, timeout=60)
+        return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
+
+    open_issues = _gh_queue(["issue", "list", "--state", "open", "--limit", "100", "--json", "number,title"])
+    open_prs = _gh_queue(["pr", "list", "--state", "open", "--limit", "100", "--json", "number,title"])
+    if open_issues is None or open_prs is None:
+        raise RuntimeError("gh unavailable or unauthenticated")
+
+    def _fmt(items):
+        return "; ".join("#%d %s" % (i["number"], i["title"][:60]) for i in items) or "none"
+
+    hunt("issues", True, "open issues: %s | open PRs: %s" % (_fmt(open_issues), _fmt(open_prs)))
+except Exception as exc:
+    print(f"hunt: issues - SKIP - gh queue unavailable ({exc})")
 
 # deps: verify-arch-nexus.sh owns the live core/extra index check (streams two tarballs)
 print("hunt: deps - SKIP - owned by tools/verify-arch-nexus.sh (live core/extra .files index)")

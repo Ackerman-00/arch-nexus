@@ -151,6 +151,17 @@ else
   fail "portal frontend without backend (see above)"
 fi
 
+#issue-queue:prompt-permissions-and-verifier-gate-all-present
+echo "== issue/PR queue wired =="
+grep -q "ISSUE AND PR QUEUE" .github/workflows/opencode-schedule.yml \
+  && ok "scheduler prompt runs the issue/PR queue" || fail "scheduler prompt has no issue/PR queue step"
+grep -q "pull-requests: write" .github/workflows/opencode-schedule.yml \
+  && ok "workflow grants pull-requests: write" || fail "workflow lacks pull-requests: write"
+test -f .github/workflows/opencode.yml \
+  && ok "/oc workflow present" || fail "/oc workflow .github/workflows/opencode.yml missing"
+grep -q "relay missing issues" tools/verify-arch-nexus.sh \
+  && ok "verifier fails a relay without an issues: line" || fail "verify-arch-nexus.sh has no issues: gate"
+
 echo "== launch smoke wired =="
 test -x tools/launch-smoke.sh \
   && ok "tools/launch-smoke.sh present and executable" || fail "tools/launch-smoke.sh missing/not executable"

@@ -14,7 +14,8 @@ grep -qiE "^improve:" "$RELAY" || { echo "FAIL: relay missing improve: line (con
 grep -qiE "^why:" "$RELAY" || { echo "FAIL: relay missing why: line"; exit 1; }
 grep -qiE "^skills:" "$RELAY" || { echo "FAIL: relay missing skills: line (skills audit is mandatory)"; exit 1; }
 grep -qiE "^smoke:" "$RELAY" || { echo "FAIL: relay missing smoke: lines (post-build smoke is mandatory)"; exit 1; }
-echo "PASS: relay improve/why/skills/smoke lines"
+grep -qiE "^issues:" "$RELAY" || { echo "FAIL: relay missing issues: line (issue/PR queue review is mandatory)"; exit 1; }
+echo "PASS: relay improve/why/skills/smoke/issues lines"
 grep -qiE "^websearch: [0-9]{4}-[0-9]{2}-[0-9]{2} .*https?://" "$RELAY" || { echo "FAIL: relay missing dated websearch: line with a source URL"; exit 1; }
 hunt_n=$(grep -ciE "^hunt:" "$RELAY" || true)
 [ "$hunt_n" -ge 3 ] || { echo "FAIL: relay needs >=3 hunt: lines, found $hunt_n"; exit 1; }
@@ -24,6 +25,16 @@ for pkgbuild in packages/*/PKGBUILD; do
   grep -q "TEARDOWN $pkgname PASS" "$RELAY" || { echo "FAIL: relay missing TEARDOWN $pkgname PASS token (run tools/teardown.sh and quote it)"; exit 1; }
 done
 echo "PASS: relay websearch/hunt/teardown lines"
+#issue-queue:every-open-issue-and-pr-named-in-the-relay
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  queue_nums=$( (gh issue list --state open --limit 100 --json number --jq '.[].number' 2>/dev/null; gh pr list --state open --limit 100 --json number --jq '.[].number' 2>/dev/null) || true )
+  for n in $queue_nums; do
+    grep -qE "#${n}([^0-9]|$)" "$RELAY" || { echo "FAIL: relay issues: line does not mention open #$n (queue it, comment the verdict, name it in the relay)"; exit 1; }
+  done
+  echo "OK   issue/PR queue: every open number named in the relay"
+else
+  echo "WARN: gh unavailable or unauthenticated - issue/PR queue not re-checked"
+fi
 bash tools/check-fresh-install.sh || exit 1
 bash tools/check-skills.sh
 
