@@ -27,7 +27,7 @@ for pkg in "${PKGS[@]}"; do
     curl -fsSL -o distfile "$src_url"
     printf "%s  %s\n" "${sha256sums[0]}" distfile | sha256sum -c --status \
       || { echo "FAIL $pkgname: distfile sha256 does not match PKGBUILD"; exit 1; }
-    internal="$pkgver"
+    internal=""
     magic=$(dd if=distfile bs=1 skip=8 count=2 2>/dev/null | od -An -tx1 | tr -d " \n")
     if [ "$magic" = "4149" ]; then
       chmod +x distfile
@@ -54,7 +54,16 @@ for pkg in "${PKGS[@]}"; do
         find deb-data -type f -print0 | while IFS= read -r -d "" f; do readelf -d "$f" 2>/dev/null; done \
           | grep -oE "NEEDED.*\\[[^]]+\\]" | sort -u | head -n 40 || true
         ;;
+      *.tar.gz|*.tgz|*.tar.xz|*.tar.bz2|*.tar.zst|*.tar)
+        #tarball-internal:top-dir-must-carry-pkgver-not-assumed
+        listing=$(tar -tf distfile 2>/dev/null)
+        top=$(printf "%s\n" "$listing" | sed -n "1p" | cut -d/ -f1)
+        internal=$(printf "%s" "$top" | grep -oE -m 1 "[0-9]+\.[0-9]+(\.[0-9]+)*")
+        [ -n "$internal" ] || { echo "FAIL $pkgname: no version in tarball top dir $top"; exit 1; }
+        [ "$internal" = "$pkgver" ] || { echo "FAIL $pkgname: payload is $internal but PKGBUILD pkgver is $pkgver"; exit 1; }
+        ;;
     esac
+    [ -n "$internal" ] || { echo "FAIL $pkgname: no internal-version proof for this distfile type"; exit 1; }
     echo "TEARDOWN $pkgname PASS pkgver=$pkgver sha256=OK internal=$internal"
   '; then
     echo "OK   teardown $pkg"
