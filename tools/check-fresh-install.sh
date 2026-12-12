@@ -162,6 +162,14 @@ test -f .github/workflows/opencode.yml \
 grep -q "relay missing issues" tools/verify-arch-nexus.sh \
   && ok "verifier fails a relay without an issues: line" || fail "verify-arch-nexus.sh has no issues: gate"
 
+#workflow-permission:tools-must-not-claim-workflows-are-unpushable
+echo "== workflow permission narrative =="
+if grep -rnE "workflows permission|OWNER TO APPLY|token cannot push workflows" tools/*.sh | grep -v "tools/check-fresh-install.sh"; then
+  fail "stale workflow-permission narrative in tools/ - FULL_REPO_ACCESS_TOKEN carries Workflows write (quote a fresh rejection probe before claiming otherwise)"
+else
+  ok "no stale workflow-permission narrative in tools/"
+fi
+
 echo "== launch smoke wired =="
 test -x tools/launch-smoke.sh \
   && ok "tools/launch-smoke.sh present and executable" || fail "tools/launch-smoke.sh missing/not executable"

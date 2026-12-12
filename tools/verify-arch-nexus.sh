@@ -50,7 +50,7 @@ echo "OK   news feed $feed (HTTP $code)"
 for feed in $(grep -rhoE 'https://archlinux\.org/[a-z/-]*news[a-z/]*' .github/workflows/*.yml 2>/dev/null | sort -u || true); do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$feed" 2>/dev/null || echo 000)
   if [ "$code" = "404" ]; then
-    echo "WARN: workflow URL $feed returns 404 (workflow files need the workflows permission to fix; AGENTS.md is authoritative)"
+    echo "WARN: workflow URL $feed returns 404 (fix in the same run after check-workflows.sh PASSED; AGENTS.md is authoritative)"
     continue
   fi
   echo "OK   workflow URL $feed (HTTP $code)"
