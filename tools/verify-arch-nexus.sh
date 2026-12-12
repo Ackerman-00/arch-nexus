@@ -6,7 +6,18 @@ RELAY=".opencode-relay.md"
 echo "----- VERIFICATION REPORT -----"
 [[ -f "$RELAY" ]] || { echo "FAIL: missing relay file"; exit 1; }
 [[ -n "$RUN_ID" ]] || { echo "FAIL: RUN_ID not set"; exit 1; }
-grep -qx "run_id: $RUN_ID" "$RELAY" || { echo "FAIL: relay run_id mismatch"; exit 1; }
+#stale-checkout:cleanup-job-checks-out-trigger-sha-not-latest-main
+if ! grep -qx "run_id: $RUN_ID" "$RELAY"; then
+  git fetch -q origin main 2>/dev/null || true
+  if git show origin/main:.opencode-relay.md > .relay-origin.tmp 2>/dev/null && grep -qx "run_id: $RUN_ID" .relay-origin.tmp; then
+    echo "PASS: relay run_id from origin/main (stale checkout guard)"
+    RELAY=".relay-origin.tmp"
+    trap 'rm -f .relay-origin.tmp' EXIT
+  else
+    rm -f .relay-origin.tmp
+    echo "FAIL: relay run_id mismatch"; exit 1
+  fi
+fi
 grep -qix "status: complete" "$RELAY" || { echo "FAIL: relay status not complete"; exit 1; }
 grep -qx "verified: bash tools/build-all.sh" "$RELAY" || { echo "FAIL: relay has no verified build line"; exit 1; }
 echo "PASS: relay run_id, status and verified line"
