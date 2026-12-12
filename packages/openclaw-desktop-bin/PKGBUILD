@@ -1,0 +1,71 @@
+# openclaw-desktop-bin
+# depends: upstream deb DT_NEEDED sonames (fedora-nexus openclaw-desktop.spec Requires; Tauri GTK3/WebKitGTK + Bun runtime payload), resolved against core+extra 2026-12-12
+pkgname=openclaw-desktop-bin
+pkgver=2026.12.10
+pkgrel=1
+pkgdesc="OpenClaw companion app for the desktop"
+arch=('x86_64')
+url="https://openclaw.ai"
+license=('MIT')
+depends=('cairo'
+         'dbus'
+         'gdk-pixbuf2'
+         'glib2'
+         'gtk3'
+         'hicolor-icon-theme'
+         'libayatana-appindicator'
+         'libgcc'
+         'libsoup3'
+         'libx11'
+         'webkit2gtk-4.1')
+optdepends=('xdg-desktop-portal: file chooser dialogs'
+            'xdg-desktop-portal-gtk: file chooser backend on GTK desktops'
+            'xdg-desktop-portal-gnome: file chooser backend on GNOME'
+            'gnome-shell-extension-appindicator: StatusNotifierItem tray host on GNOME'
+            'plasma-desktop: StatusNotifierItem tray host on KDE Plasma'
+            'waybar: StatusNotifierItem tray host on wlroots compositors'
+            'gst-plugins-good: media playback codecs for the WebKitGTK view'
+            'gst-plugins-bad: additional media playback codecs for the WebKitGTK view'
+            'gst-libav: media playback via libavcodec in the WebKitGTK view')
+options=('!strip' '!debug')
+makedepends=('xz'
+             'zstd')
+source=("OpenClaw-${pkgver}-amd64.deb::https://github.com/openclaw/openclaw/releases/download/v${pkgver}/OpenClaw-${pkgver}-amd64.deb"
+        "LICENSE::https://raw.githubusercontent.com/openclaw/openclaw/v${pkgver}/LICENSE")
+sha256sums=('08d729e66c6eb0d7b65b110ebf28f3f963034cbc9dd188462faf2112310f9422'
+            '9efd316ecf1c4c60f6fd5d26433142fff2b6794d7d328e9bc6179b29bf9c82a4')
+prepare() {
+    local deb="${srcdir}/OpenClaw-${pkgver}-amd64.deb"
+    rm -rf "${srcdir}/extract"
+    mkdir -p "${srcdir}/extract"
+    ar x --output "${srcdir}/extract" "$deb"
+    for c in "${srcdir}/extract"/control.tar.*; do tar -xf "$c" -C "${srcdir}/extract"; done
+    for c in "${srcdir}/extract"/data.tar.*; do tar -xf "$c" -C "${srcdir}/extract"; done
+
+    shipped=$(sed -n 's/^Version:[[:space:]]*//p' "${srcdir}/extract/control" | head -n 1)
+    if [ "$shipped" != "$pkgver" ]; then
+        printf 'payload is version %s, pkgver is %s\n' "${shipped:-unknown}" "$pkgver" >&2
+        return 1
+    fi
+    if [ ! -x "${srcdir}/extract/usr/bin/openclaw-desktop" ]; then
+        printf 'payload has no executable usr/bin/openclaw-desktop\n' >&2
+        return 1
+    fi
+    if [ ! -f "${srcdir}/extract/usr/lib/OpenClaw/desktop-runtime/manifest.json" ]; then
+        printf 'payload has no desktop-runtime manifest, layout drifted from the fedora recipe\n' >&2
+        return 1
+    fi
+}
+package() {
+    install -dm755 "${pkgdir}/usr/lib/OpenClaw" "${pkgdir}/usr/bin"
+    cp -a "${srcdir}/extract/usr/lib/OpenClaw/desktop-runtime" "${pkgdir}/usr/lib/OpenClaw/"
+    install -Dm755 "${srcdir}/extract/usr/lib/OpenClaw/install-cli.sh" "${pkgdir}/usr/lib/OpenClaw/install-cli.sh"
+    install -Dm755 "${srcdir}/extract/usr/bin/openclaw-desktop" "${pkgdir}/usr/bin/openclaw-desktop"
+
+    install -dm755 "${pkgdir}/usr/share/icons" "${pkgdir}/usr/share/applications"
+    cp -a "${srcdir}/extract/usr/share/icons/hicolor" "${pkgdir}/usr/share/icons/"
+    install -Dm644 "${srcdir}/extract/usr/share/applications/OpenClaw.desktop" \
+        "${pkgdir}/usr/share/applications/OpenClaw.desktop"
+
+    install -Dm644 "${srcdir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

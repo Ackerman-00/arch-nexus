@@ -17,6 +17,9 @@ packages/
                        (base + colour + Yaru variants); AUR: hatter-icon-theme-bin
   nimbra-bin/          Nimbra mail client (MIT), repacked from the upstream
                        amd64 deb; AUR: nimbra-bin
+  openclaw-desktop-bin/  OpenClaw desktop companion app (MIT, Tauri/GTK/WebKitGTK
+                       + bundled Bun runtime), repacked from the upstream
+                       amd64 deb; AUR: openclaw-desktop-bin
   openchamber-desktop-bin/
                        OpenChamber desktop (MIT, Electron), repacked from
                        the upstream amd64 deb under /opt with an
