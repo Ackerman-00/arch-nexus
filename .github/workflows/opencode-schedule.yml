@@ -254,7 +254,7 @@ jobs:
         env:
           AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
           AUR_USERNAME: ${{ secrets.AUR_USERNAME }}
-          REPO_FULL_ACCESS_TOKEN: ${{ secrets.REPO_FULL_ACCESS_TOKEN }}
+          REPO_FULL_ACCESS_TOKEN: ${{ secrets.REPO_FULL_ACCESS_TOKEN || secrets.FULL_REPO_ACCESS_TOKEN }}
           PKGS: ${{ steps.pkgs.outputs.pkgs }}
         run: |
           read -r -a pkgs <<< "$PKGS"

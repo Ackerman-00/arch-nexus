@@ -13,15 +13,23 @@ if [ "$#" -eq 0 ]; then
 fi
 
 git fetch -q origin main || true
-if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
-  echo "HEAD is not on origin/main - pushing the bump to GitHub first"
-  if [ -z "${REPO_FULL_ACCESS_TOKEN:-}" ]; then
-    echo "FAIL: REPO_FULL_ACCESS_TOKEN missing, cannot publish the bump"
+#scheduled-path:agent-already-pushed-so-head-is-ancestor-of-origin-main
+if git merge-base --is-ancestor HEAD origin/main 2>/dev/null; then
+  : # bump already on GitHub (scheduled workflow: the agent pushed it during the run)
+elif git merge-base --is-ancestor origin/main HEAD 2>/dev/null; then
+  echo "HEAD is ahead of origin/main - pushing the bump to GitHub first"
+  gh_token="${REPO_FULL_ACCESS_TOKEN:-${FULL_REPO_ACCESS_TOKEN:-}}"
+  if [ -z "$gh_token" ]; then
+    echo "FAIL: no GitHub token (REPO_FULL_ACCESS_TOKEN/FULL_REPO_ACCESS_TOKEN) - cannot publish the bump"
     exit 1
   fi
+  export REPO_FULL_ACCESS_TOKEN="$gh_token"
   origin_path="$(git remote get-url origin | sed 's#^https://github.com/##; s#^git@github.com:##; s#\.git$##')"
   git -c credential.helper='!f() { echo username=x-access-token; echo "password=${REPO_FULL_ACCESS_TOKEN}"; }; f' \
     push "https://github.com/${origin_path}.git" HEAD:main
+else
+  echo "FAIL: HEAD and origin/main have diverged - refusing to push the bump"
+  exit 1
 fi
 
 mkdir -p ~/.ssh
