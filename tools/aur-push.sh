@@ -123,7 +123,19 @@ for dir in "$@"; do
       exit 0
     fi
     git commit -q -m "Update to ${fullver}"
-    git push -q origin HEAD
+    #aur-deleted: AUR refuses pushes to deleted packages until restore+adopt
+    if ! push_out=$(git push origin HEAD 2>&1); then
+      case "$push_out" in
+        *"was deleted; pushing does not restore it"*)
+          echo "$push_out"
+          echo "AUR marked ${pkgname} deleted - restoring and adopting, then retrying"
+          ssh aur@aur.archlinux.org restore "${pkgname}"
+          ssh aur@aur.archlinux.org adopt "${pkgname}"
+          git push origin HEAD
+          ;;
+        *) echo "$push_out"; exit 1 ;;
+      esac
+    fi
   ); then
     echo "pushed $pkgname $fullver to AUR"
   else
