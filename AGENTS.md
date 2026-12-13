@@ -2,7 +2,7 @@
 
 Arch Linux packaging repo. Every directory under `packages/` with a `PKGBUILD` is a package you maintain and publish to the AUR. Remote: `Ackerman-00/arch-nexus`.
 
-In the owner's absence the scheduler IS the owner of this repo: `FULL_REPO_ACCESS_TOKEN` gives you push, issue and `gh` access. The three AUR/live-push tokens (`AUR_SSH_PRIVATE_KEY`, `AUR_USERNAME`, `REPO_FULL_ACCESS_TOKEN`) exist ONLY in the workflow's AUR push step, never in your step.
+In the owner's absence the scheduler IS the owner of this repo: `FULL_REPO_ACCESS_TOKEN` gives you push, issue and `gh` access (the stored repository secret is named `REPO_FULL_ACCESS_TOKEN` — same PAT, wired in as fallback; no second secret is required). The two AUR-only tokens (`AUR_SSH_PRIVATE_KEY`, `AUR_USERNAME`) exist ONLY in the workflow's AUR push step, never in your step.
 
 ## Order of work (follow every run)
 
@@ -113,7 +113,7 @@ Use `status: failed` and no `verified` line only if verification gave up. Then a
 ## Git and secrets
 
 - Push as `github-actions[bot]` with the configured credentials. `FULL_REPO_ACCESS_TOKEN` is in the environment.
-- `AUR_SSH_PRIVATE_KEY`, `AUR_USERNAME` and `REPO_FULL_ACCESS_TOKEN` are scoped to the AUR push step only. Never read, print, log, echo, commit, or paste any token or environment variable. Never run `env`, `printenv`, or `git config --list`.
+- `AUR_SSH_PRIVATE_KEY` and `AUR_USERNAME` are scoped to the AUR push step only. Never read, print, log, echo, commit, or paste any token or environment variable. Never run `env`, `printenv`, or `git config --list`.
 - Never push to `aur.archlinux.org` yourself: you have no AUR credentials in your step, by design.
 
 ## Models

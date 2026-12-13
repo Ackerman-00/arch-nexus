@@ -90,8 +90,8 @@ jobs:
         timeout-minutes: 300
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_TOKEN: ${{ secrets.FULL_REPO_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
-          FULL_REPO_ACCESS_TOKEN: ${{ secrets.FULL_REPO_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.FULL_REPO_ACCESS_TOKEN || secrets.REPO_FULL_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
+          FULL_REPO_ACCESS_TOKEN: ${{ secrets.FULL_REPO_ACCESS_TOKEN || secrets.REPO_FULL_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           set -u
           export PATH="$HOME/.opencode/bin:$PATH"
@@ -204,7 +204,7 @@ jobs:
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FULL_REPO_ACCESS_TOKEN: ${{ secrets.FULL_REPO_ACCESS_TOKEN }}
+          FULL_REPO_ACCESS_TOKEN: ${{ secrets.FULL_REPO_ACCESS_TOKEN || secrets.REPO_FULL_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           [ -f .opencode-relay.md ] || { echo "no relay on disk"; exit 0; }
           grep -qx "run_id: $RUN_ID" .opencode-relay.md || { echo "relay is not this run - leaving it"; exit 0; }
