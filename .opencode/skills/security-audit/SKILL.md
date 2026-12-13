@@ -14,7 +14,7 @@ description: Audit an Arch package or this repo's automation for supply-chain an
 
 ## Automation secrets
 
-- Three token scopes exist and never mix: the agent step (`FULL_REPO_ACCESS_TOKEN`), the AUR push step (`AUR_SSH_PRIVATE_KEY`, `AUR_USERNAME`, `REPO_FULL_ACCESS_TOKEN`). The agent step must never read, print, or log the AUR secrets; the AUR step never runs agent code.
+- Two credential scopes exist and never mix: the agent step (`FULL_REPO_ACCESS_TOKEN` env var, resolved from the stored `REPO_FULL_ACCESS_TOKEN`/`FULL_REPO_ACCESS_TOKEN` secret or `GITHUB_TOKEN`), the AUR push step (`AUR_SSH_PRIVATE_KEY`, `AUR_USERNAME`). The agent step must never read, print, or log the AUR secrets; the AUR step never runs agent code.
 - Never embed tokens in remote URLs (git prints URLs) - credential helpers only (`check-workflows.sh` guards this). Never `set -x` in a workflow step.
 - Relay lines, commits and logs carry versions and hashes only - never a token, key, or environment dump. Redact captured output before quoting it.
 - Publish path is one-way by design: agent pushes to `main`, the token-scoped step pushes to AUR. Any change that widens what the agent step can reach is a security finding until proven necessary.

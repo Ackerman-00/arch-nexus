@@ -134,23 +134,51 @@ jobs:
             CASCADE=(opencode/muse-ember-1.1-free opencode/deepseek-v4.1-flash-free opencode/mimo-v2.6-flash-free)
           fi
           PROMPT="$(cat "$RUNNER_TEMP/prompt.txt")"
+          deadline=$(( $(date +%s) + 295 * 60 ))
+          quota_hits=0
+          region_hits=0
           for model in "${CASCADE[@]}"; do
-            echo "=== opencode run attempt with $model ==="
-            OCLOG="$RUNNER_TEMP/opencode-out.txt"
-            MODEL="$model" timeout --signal=TERM --kill-after=60s 250m \
-              opencode run --standalone --model "$model" --agent build "$PROMPT" 2>&1 | tee "$OCLOG"
-            rc=${PIPESTATUS[0]}
-            # success first: transcript mentions of error strings must not reclassify a completed run
-            if [ "$rc" -eq 0 ]; then
-              echo "=== $model completed ==="
-              exit 0
-            fi
-            if grep -qi 'Reconnect OpenCode Console to continue' "$OCLOG" 2>/dev/null; then
-              echo "=== $model: server answered Reconnect OpenCode Console to continue - stopping cascade ==="
-              exit 1
-            fi
-            echo "=== $model failed rc=$rc - trying next model ==="
-            sleep 15
+            model_skip=""
+            for attempt_n in 1 2 3; do
+              left=$(( deadline - $(date +%s) ))
+              if [ "$left" -le 300 ]; then model_skip="deadline"; break; fi
+              echo "opencode run attempt with $model (try $attempt_n/3, ${left}s left)"
+              OCLOG="$RUNNER_TEMP/opencode-out.txt"
+              MODEL="$model" timeout --signal=TERM --kill-after=60s "${left}s" \
+                opencode run --standalone --model "$model" --agent build "$PROMPT" 2>&1 | tee "$OCLOG"
+              rc=${PIPESTATUS[0]}
+              # success first: transcript mentions of error strings must not reclassify a completed run
+              if [ "$rc" -eq 0 ]; then
+                echo "=== $model completed ==="
+                exit 0
+              fi
+              if grep -qiE 'not available in (your|this) (country|region)|unavailable in (your|this) (country|region)|not supported in (your|this) (country|region)' "$OCLOG" 2>/dev/null; then
+                echo "=== $model: not available in the runner region - skipping, no retry ==="
+                region_hits=$((region_hits + 1))
+                model_skip="region"
+                break
+              fi
+              if grep -qi 'free usage limit reached' "$OCLOG" 2>/dev/null; then
+                echo "=== $model: OpenCode free usage limit reached - moving to the next model ==="
+                quota_hits=$((quota_hits + 1))
+                model_skip="quota"
+                break
+              fi
+              if grep -qi 'Reconnect OpenCode Console to continue' "$OCLOG" 2>/dev/null; then
+                echo "=== $model: server answered Reconnect OpenCode Console to continue - stopping cascade ==="
+                model_skip="auth"
+                break
+              fi
+              if [ "$attempt_n" -lt 3 ]; then
+                echo "=== $model try $attempt_n/3 failed rc=$rc - backing off, retrying same model ==="
+                sleep $((15 * attempt_n))
+              fi
+            done
+            case "$model_skip" in
+              auth|deadline) break ;;
+              quota|region) sleep 5 ;;
+              *) sleep 15 ;;
+            esac
           done
           exit 1
 

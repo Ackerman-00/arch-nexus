@@ -8,7 +8,7 @@ description: GitHub operations inside this repo's token-scoped automation - comm
 ## Identities and scopes
 
 - Commits as `github-actions[bot]` (workflow env sets it). Never invent an identity, never add Co-Authored-By/Signed-off-by trailers.
-- Agent step credential is `FULL_REPO_ACCESS_TOKEN` (push + gh). The AUR push step's secrets (`AUR_SSH_PRIVATE_KEY`, `AUR_USERNAME`, `REPO_FULL_ACCESS_TOKEN`) are never available to, or printed by, the agent step.
+- Agent step credential resolves `FULL_REPO_ACCESS_TOKEN || REPO_FULL_ACCESS_TOKEN || GITHUB_TOKEN` (the stored repository secret is `REPO_FULL_ACCESS_TOKEN` — same PAT fedora-nexus uses; push + gh). The AUR push step's secrets (`AUR_SSH_PRIVATE_KEY`, `AUR_USERNAME`) are never available to, or printed by, the agent step.
 - Never print, log, echo, commit or paste any token or environment variable. Never run `env`, `printenv`, or `git config --list`.
 
 ## Workflow edits

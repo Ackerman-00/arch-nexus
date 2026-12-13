@@ -91,6 +91,26 @@ except Exception:
     status = 0
 hunt("news-urls", live and not dead and status == 200, f"feeds/news present={live} dead-url-present={dead} HTTP={status}")
 
+# skills: mirror pins vs upstream HEADs (drift is invisible to check-skills.sh, which only compares the two local copies)
+try:
+    agents_text = open("AGENTS.md").read()
+
+    def _pin(repo_name):
+        m = re.search(r"%s@([0-9a-f]{7,40})" % re.escape(repo_name), agents_text)
+        return m.group(1) if m else None
+
+    def _head(repo_name):
+        r = subprocess.run(["gh", "api", "repos/%s/commits/main" % repo_name, "--jq", ".sha"], capture_output=True, text=True, timeout=60)
+        return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
+
+    mp, sp = _pin("mattpocock/skills"), _pin("obra/superpowers")
+    mh, sh = _head("mattpocock/skills"), _head("obra/superpowers")
+    if not mp or not sp or not mh or not sh:
+        raise RuntimeError("pin or upstream HEAD unavailable")
+    hunt("skills", mh.startswith(mp) and sh.startswith(sp), f"mattpocock pinned {mp} upstream {mh[:7]} | superpowers pinned {sp} upstream {sh[:7]}")
+except Exception as exc:
+    print(f"hunt: skills - SKIP - upstream pin check unavailable ({exc})")
+
 # issues: live queue visibility (the agent owns triage per AGENTS.md Issue and PR queue)
 try:
     def _gh_queue(args):

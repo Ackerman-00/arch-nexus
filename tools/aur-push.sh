@@ -69,10 +69,18 @@ for dir in "$@"; do
   fi
   echo "== $pkgname $fullver =="
 
-  aur_ver=$(curl -fsS --max-time 20 "https://aur.archlinux.org/rpc/v5/info?arg%5B%5D=${pkgname}" \
-    | python3 -c "import sys,json; r=json.load(sys.stdin).get('results',[]); print(r[0]['Version'] if r else '')" 2>/dev/null || echo "")
+  rpc=$(curl -fsS --max-time 20 "https://aur.archlinux.org/rpc/v5/info?arg%5B%5D=${pkgname}" \
+    | python3 -c "import sys,json; r=json.load(sys.stdin).get('results',[]); print((r[0]['Version']+'|'+(r[0].get('Maintainer') or '')) if r else '|')" 2>/dev/null || echo "|")
+  aur_ver=${rpc%%|*}
+  aur_maintainer=${rpc#*|}
   if [ "$aur_ver" = "$fullver" ]; then
     echo "AUR already at $fullver - nothing to push"
+    continue
+  fi
+  #aur-orphan:maintainer-none-needs-owner-web-action-not-a-push-attempt
+  if [ -n "$aur_ver" ] && [ -z "$aur_maintainer" ]; then
+    echo "FAIL: ${pkgname} is orphaned on AUR (maintainer none) - owner action required via aurweb (adoption/deletion request with a reason); skipping push attempt"
+    rc=1
     continue
   fi
   if [ -n "$aur_ver" ]; then

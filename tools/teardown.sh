@@ -19,7 +19,7 @@ fail=0
 for pkg in "${PKGS[@]}"; do
   echo "== teardown $pkg =="
   if docker run --rm -v "$PWD":/repo:ro -e pkg="$pkg" "$IMAGE" bash -euo pipefail -c '
-    pacman -Sy --noconfirm --needed base-devel curl file desktop-file-utils xz >/dev/null 2>&1
+    pacman -Sy --noconfirm --needed base-devel curl file desktop-file-utils xz zstd >/dev/null 2>&1
     source "/repo/$pkg/PKGBUILD"
     src_url=${source[0]##*::}
     work=$(mktemp -d)

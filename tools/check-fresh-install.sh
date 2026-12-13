@@ -178,6 +178,19 @@ else
   ok "aur-push.sh never files adoption requests"
 fi
 
+#prompt-parity:shared-rules-must-exist-in-both-workflow-prompts
+echo "== workflow prompt parity =="
+parity_bad=0
+for needle in "WORKFLOW VALIDATION PASSED" "never cite a permission limit without quoting a fresh rejection probe" "github-actions[bot]"; do
+  grep -q "$needle" .github/workflows/opencode-schedule.yml && grep -q "$needle" .github/workflows/opencode.yml \
+    || { echo "FAIL prompt parity: '$needle' missing in a workflow prompt"; parity_bad=1; }
+done
+if [ "$parity_bad" -eq 0 ]; then
+  ok "shared prompt rules present in both workflows"
+else
+  fail "workflow prompt parity (see above)"
+fi
+
 echo "== launch smoke wired =="
 test -x tools/launch-smoke.sh \
   && ok "tools/launch-smoke.sh present and executable" || fail "tools/launch-smoke.sh missing/not executable"
