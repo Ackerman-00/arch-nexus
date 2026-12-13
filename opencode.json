@@ -56,14 +56,6 @@
             "output": 131072
           }
         },
-        "seaglass-alpha-free": {
-          "name": "Seaglass Alpha Free",
-          "modelID": "seaglass-alpha-free",
-          "limit": {
-            "context": 1048576,
-            "output": 131072
-          }
-        },
         "big-pickle": {
           "name": "Big Pickle",
           "modelID": "big-pickle",
