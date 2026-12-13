@@ -170,6 +170,14 @@ else
   ok "no stale workflow-permission narrative in tools/"
 fi
 
+#aur-adopt-guard:no-auto-filed-staff-requests
+echo "== no auto-filed AUR adoption requests =="
+if grep -q "aur.archlinux.org adopt" tools/aur-push.sh; then
+  fail "aur-push.sh auto-files adoption requests (ssh adopt carries no reason; staff reject them - owner web action only)"
+else
+  ok "aur-push.sh never files adoption requests"
+fi
+
 echo "== launch smoke wired =="
 test -x tools/launch-smoke.sh \
   && ok "tools/launch-smoke.sh present and executable" || fail "tools/launch-smoke.sh missing/not executable"

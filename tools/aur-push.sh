@@ -131,15 +131,13 @@ for dir in "$@"; do
       exit 0
     fi
     git commit -q -m "Update to ${fullver}"
-    #aur-deleted: AUR refuses pushes to deleted packages until restore+adopt
+    #aur-owner-action:adoption/deletion requests are staff-evaluated web actions, never auto-filed
     if ! push_out=$(git push origin HEAD 2>&1); then
       case "$push_out" in
-        *"was deleted; pushing does not restore it"*)
+        *"was deleted; pushing does not restore it"*|*"is orphaned"*)
           echo "$push_out"
-          echo "AUR marked ${pkgname} deleted - restoring and adopting, then retrying"
-          ssh aur@aur.archlinux.org restore "${pkgname}"
-          ssh aur@aur.archlinux.org adopt "${pkgname}"
-          git push origin HEAD
+          echo "FAIL: ${pkgname} needs owner action on aurweb (restore/adopt or deletion request filed via the web UI with a reason) - scheduler does not file staff-evaluated requests"
+          exit 1
           ;;
         *) echo "$push_out"; exit 1 ;;
       esac
