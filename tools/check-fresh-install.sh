@@ -182,13 +182,21 @@ fi
 echo "== workflow prompt parity =="
 parity_bad=0
 for needle in "WORKFLOW VALIDATION PASSED" "never cite a permission limit without quoting a fresh rejection probe" "github-actions[bot]"; do
-  grep -q "$needle" .github/workflows/opencode-schedule.yml && grep -q "$needle" .github/workflows/opencode.yml \
+  grep -Fq "$needle" .github/workflows/opencode-schedule.yml && grep -Fq "$needle" .github/workflows/opencode.yml \
     || { echo "FAIL prompt parity: '$needle' missing in a workflow prompt"; parity_bad=1; }
 done
 if [ "$parity_bad" -eq 0 ]; then
   ok "shared prompt rules present in both workflows"
 else
   fail "workflow prompt parity (see above)"
+fi
+
+#cleanup-checkout-main:trigger-sha-verifier-quotes-a-stale-relay
+echo "== cleanup job checks out main =="
+if awk '/^  cleanup:/{f=1} f&&/ref: main/{print; exit}' .github/workflows/opencode-schedule.yml | grep -q "ref: main"; then
+  ok "cleanup job checks out ref: main (verifier sees latest relay code)"
+else
+  fail "cleanup job does not checkout ref: main - trigger-SHA verifier misreports relay run_id (issues 5/6)"
 fi
 
 echo "== launch smoke wired =="

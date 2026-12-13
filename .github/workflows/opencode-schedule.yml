@@ -149,7 +149,7 @@ jobs:
              Nothing weaker counts as proof: not shellcheck, not makepkg --printsrcinfo, not a parse. It builds every PKGBUILD in a clean archlinux:latest container. Record one 'smoke:' relay line per package build result (build-all already runs desktop-file-validate and the payload-deps proof - quote its verdicts, never claim a smoke you did not run). After build-all, run bash tools/launch-smoke.sh for every GUI package you touched (installs the built package in the clean container and launches its .desktop Exec under xvfb+dbus for 20s): quote its LAUNCH lines verbatim as smoke evidence - PASS means still running with no sandbox/loader FATAL, INCONCLUSIVE is recorded honestly, never upgraded to PASS. No QEMU/VMs: hosted-runner KVM is unsupported and flaky, container+xvfb is the route.
           10. If it fails, read the error, fix it, run it again. After 5 failed tries run git checkout -- . and use status: failed in step 13.
           11. Continuous improvement pass (mandatory, after everything above passes and before committing): this repo is a continuous loop - maintain, verify, improve, re-verify, relay. (a) Websearch live for Arch news, renames/removals and every package upstream. (b) Hunt unnecessary things with payload/grep proof: dead optdepends the payload never references, stale pins, duplicated packaging logic, dead code. Remove only what evidence proves unused - one concern per commit, listed as 'removed:' relay lines. (c) Improve this prompt, AGENTS.md, the workflow or tools/ wherever they misled you this run. (d) The step 5 skills audit must be complete by now. Land at least one real improvement, or record 'improve: 0 - <what you hunted, with commands, and why nothing qualified>' - tools/verify-arch-nexus.sh fails a relay without improve:/why:/skills:/smoke: lines. If this pass changes anything beyond docs, re-run step 9 verify before committing.
-          12. After success only: commit to main and push with git push. Credentials are already configured.
+          12. After success only: commit to main and push with git push. Credentials are already configured. Commit exclusively as github-actions[bot] (env already configured); never add Co-Authored-By/Signed-off-by trailers.
           13. Write .opencode-relay.md with these exact first lines:
           run_id: $RUN_ID
           status: complete
@@ -312,8 +312,10 @@ jobs:
       issues: write
       models: read
     steps:
+      #cleanup-checkout:trigger-sha-predates-agent-pushes-so-verifier-would-quote-a-stale-relay
       - uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 0
           persist-credentials: false
 
