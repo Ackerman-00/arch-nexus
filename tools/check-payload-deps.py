@@ -10,6 +10,7 @@ SONAME = r"(lib[A-Za-z0-9+~_]*(-[A-Za-z0-9+~_.]+)*|ld-[A-Za-z0-9_.+~-]*)\.so(\.[
 SONAME_RE = re.compile(SONAME)
 SERVICE = r"org\.[a-zA-Z0-9_.]+"
 SERVICE_RE = re.compile(SERVICE)
+RUNTIME_CLIENT = r"libpulse\.so\.0|libpipewire-0\.3\.so\.0|appendSwitch\([\"']enable-speech-dispatcher[\"']\)"
 
 
 def payload_tokens(path, pattern):
@@ -104,9 +105,11 @@ def main():
     optdeps = re.findall(r"'([^']+)'", optdep_block) if optdep_block else []
     stems = set()
     services = set()
+    runtime_clients = set()
     for payload in payloads:
         stems |= payload_stems(payload)
         services |= payload_services(payload)
+        runtime_clients |= payload_tokens(payload, RUNTIME_CLIENT)
     #data-only-payload:no-elf-means-no-soname-proof-applies
     data_only = not stems and not any(payload_has_elf(p) for p in payloads)
     if not stems and not data_only:
@@ -156,6 +159,15 @@ def main():
                 print("FAIL %s: optdepends declares %s but the installed payload never references it - drop it or fix the evidence"
                       % (re.split(r"[<>=:]", dep)[0].strip(), service))
                 bad = 1
+    opt_names = {re.split(r"[<>=:]", dep)[0].strip() for dep in optdeps}
+    if {"libpulse.so.0", "libpipewire-0.3.so.0"} & runtime_clients and not (
+            opt_names & {"pipewire", "pipewire-pulse", "pulseaudio"}):
+        print("FAIL %s: payload references libpulse/libpipewire audio clients but optdepends declares no audio server service (pipewire/pulseaudio)"
+              % build)
+        bad = 1
+    if any("enable-speech-dispatcher" in token for token in runtime_clients) and "speech-dispatcher" not in opt_names:
+        print("FAIL %s: payload enables speech-dispatcher but optdepends lacks speech-dispatcher" % build)
+        bad = 1
     if bad:
         return 1
     if data_only:
