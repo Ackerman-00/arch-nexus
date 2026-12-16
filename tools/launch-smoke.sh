@@ -36,7 +36,9 @@ for pkg in "${PKGS[@]}"; do
       || { echo "LAUNCH $pkg BUILD-FAIL (see build-all.sh)"; exit 1; }
     pacman -U --noconfirm ./*.pkg.tar.zst >/dev/null 2>&1 \
       || { echo "LAUNCH $pkg INSTALL-FAIL"; exit 1; }
-    desktop=$(ls /usr/share/applications/*.desktop 2>/dev/null | head -n 1)
+    #desktop-owner:alphabetical-head-can-pick-another-packages-entry
+    source "/tmp/$pkg/PKGBUILD"
+    desktop=$(pacman -Ql "$pkgname" 2>/dev/null | awk "{print \$2}" | grep -E "^/usr/share/applications/[^/]+\.desktop$" | head -n 1)
     [ -n "$desktop" ] || { echo "LAUNCH $pkg SKIP no .desktop entry shipped"; exit 0; }
     exe=$(grep -m1 "^Exec=" "$desktop" | cut -d= -f2- | sed "s/%[uUfFdDnNckm]/ /g" | awk "{print \$1}")
     if [ "$exe" = "env" ]; then
