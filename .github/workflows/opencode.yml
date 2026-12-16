@@ -128,13 +128,13 @@ jobs:
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          OPENCODE_CONFIG_CONTENT: '{"agents":{"title":{"model":"opencode/muse-ember-1.1-free"}},"websearch":{"provider":"random"}}'
+          OPENCODE_CONFIG_CONTENT: '{"agents":{"title":{"model":"opencode/deepseek-v4.1-flash-free"}},"websearch":{"provider":"random"}}'
         run: |
           set -u
           export PATH="$HOME/.opencode/bin:$PATH"
           mapfile -t CASCADE < <(bash tools/model-cascade.sh 2>/dev/null)
           if [ "${#CASCADE[@]}" -eq 0 ]; then
-            CASCADE=(opencode/muse-ember-1.1-free opencode/deepseek-v4.1-flash-free opencode/mimo-v2.6-flash-free)
+            CASCADE=(opencode/deepseek-v4.1-flash-free opencode/muse-ember-1.1-free opencode/mimo-v2.6-flash-free)
           fi
           PROMPT="$(cat "$RUNNER_TEMP/prompt.txt")"
           deadline=$(( $(date +%s) + 295 * 60 ))

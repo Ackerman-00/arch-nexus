@@ -118,7 +118,7 @@ jobs:
             mapfile -t CASCADE < <(awk 'NF && $0 !~ /^#/ {print "opencode/" $1}' tools/model-rank.txt | head -n 3)
           fi
           if [ "${#CASCADE[@]}" -eq 0 ]; then
-            CASCADE=(opencode/muse-ember-1.1-free opencode/deepseek-v4.1-flash-free opencode/mimo-v2.6-flash-free)
+            CASCADE=(opencode/deepseek-v4.1-flash-free opencode/muse-ember-1.1-free opencode/mimo-v2.6-flash-free)
           fi
           echo "free-model cascade: ${CASCADE[*]}"
           export OPENCODE_CONFIG_CONTENT="{\"agents\":{\"title\":{\"model\":\"${CASCADE[0]}\"}},\"websearch\":{\"provider\":\"random\"}}"
