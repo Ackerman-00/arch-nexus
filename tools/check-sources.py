@@ -6,6 +6,15 @@ import sys
 bad = 0
 for path in (sys.argv[1:] or sorted(glob.glob("packages/*/PKGBUILD"))):
     text = open(path).read()
+    m = re.search(r"^pkgver=(.+)$", text, re.M)
+    header = re.search(r"^# depends:.*$", text, re.M)
+    if m and header:
+        pkgver = m.group(1).strip().strip("'\"")
+        found = re.search(r"\bfrom\s+\S+\s+([0-9][0-9A-Za-z.+~_-]*)", header.group(0))
+        if found and found.group(1) != pkgver:
+            print("FAIL %s: depends evidence header names payload %s but pkgver is %s"
+                  % (path, found.group(1), pkgver))
+            bad = 1
     arrays = {}
     for kind in ("source", "sha256sums"):
         for m in re.finditer(r"^%s(_[a-zA-Z0-9_]+)?=\((.*?)\)" % kind, text, re.M | re.S):
