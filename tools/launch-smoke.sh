@@ -21,6 +21,7 @@ fi
 
 fail=0
 for pkg in "${PKGS[@]}"; do
+  [[ "$pkg" == */* ]] || [ ! -d "packages/$pkg" ] || pkg="packages/$pkg"
   echo "== launch-smoke $pkg =="
   set +e
   docker run --rm -v "$PWD":/repo:ro -e pkg="$pkg" "$IMAGE" bash -euo pipefail -c '
