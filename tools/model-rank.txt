@@ -1,11 +1,11 @@
 # free-model cascade ranking - strongest first, in tiers
 # authority: opencode curated list > live catalog > published independent scores > vendor claims
-# order synced from fedora-nexus 2026-12-13; benchmark re-read 2026-12-16 puts deepseek-v4.1-flash-free (1214) first
+# order synced from fedora-nexus 2026-12-13; benchmark re-read 2026-12-17 puts deepseek-v4.1-flash-free (1214) first
 
 # tier 1 - independently scored leaders
-# benchleader coding 2026-12-16: DeepSeek V4.1 Flash 1214 73 vs Muse Ember 1.1 71; index 66.4 vs 65.4 (catalog deepseek-v4.1-flash-free canonical_id=1214)
+# benchleader coding 2026-12-17: DeepSeek V4.1 Flash 1214 72.7 vs Muse Ember 1.1 70.4; index 68.8 vs 64.5 (catalog deepseek-v4.1-flash-free canonical_id=1214)
 deepseek-v4.1-flash-free
-# benchleader coding 2026-12-16: Muse Ember 1.1 coding 71, index 65.4; cheapest top-100 model
+# benchleader coding 2026-12-17: Muse Ember 1.1 coding 70.4, index 64.5; cheapest top-100 model
 muse-ember-1.1-free
 # llmbenchmark.ai coding 54.8; fallback when the leader stalls
 mimo-v2.6-flash-free
@@ -27,4 +27,4 @@ subq-savant-1.4-free
 
 # vetoed by owner: glm-5.3-flash-free, jev-1.13-free (see EXCLUDE in tools/model-cascade.sh)
 # retired from the live catalog (cascade script): inkling-2-small-free, crouton-alpha-free, flint-40b-free, beam-free, seaglass-alpha-free (2026-12-13)
-# leader re-read 2026-12-16: benchleader.com/models/deepseek-v4-1-flash-1214 coding 73 index 66.4 vs benchleader.com/models/muse-ember-1-1 coding 71 index 65.4 - DeepSeek 1214 leads (free id canonical_id=1214 since 2026-12-14); live catalog serves the 10 ranked ids above plus vetoed jev-1.13-free, no unranked free id
+# leader re-read 2026-12-17: benchleader.com/models/deepseek-v4-1-flash-1214 coding 72.7 index 68.8 vs benchleader.com/models/muse-ember-1-1 coding 70.4 index 64.5 - DeepSeek 1214 leads (free id canonical_id=1214 since 2026-12-14); live catalog serves the 10 ranked ids above plus vetoed jev-1.13-free, no unranked free id
