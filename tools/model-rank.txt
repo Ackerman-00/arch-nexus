@@ -3,9 +3,9 @@
 # order synced from fedora-nexus 2026-12-13; benchmark re-read 2026-12-17 puts deepseek-v4.1-flash-free (1214) first
 
 # tier 1 - independently scored leaders
-# benchleader coding 2026-12-17: DeepSeek V4.1 Flash 1214 72.7 vs Muse Ember 1.1 70.4; index 68.8 vs 64.5 (catalog deepseek-v4.1-flash-free canonical_id=1214)
+# benchleader coding 2026-12-17: DeepSeek V4.1 Flash 1214 73.0 index 68.8 vs Muse Ember 1.1 70.0 index 64.5 (catalog deepseek-v4.1-flash-free canonical_id=1214)
 deepseek-v4.1-flash-free
-# benchleader coding 2026-12-17: Muse Ember 1.1 coding 70.4, index 64.5; cheapest top-100 model
+# benchleader coding 2026-12-17: Muse Ember 1.1 coding 70.0, index 64.5; cheapest top-100 model
 muse-ember-1.1-free
 # llmbenchmark.ai coding 54.8; fallback when the leader stalls
 mimo-v2.6-flash-free
@@ -20,11 +20,11 @@ big-pickle
 # tier 3 - no independent coding score (live catalog re-verified 2026-12-11)
 nemotron-3.5-lightning-free
 iceman-free
-# Hy4 flash launch 2026-11-16 (Tencent): long-horizon coding regressed vs Hy4
+# Hy4 flash launch 2026-11-16 (Tencent): long-horizon coding regressed vs Hy4; benchleader coding 62.0 index 54.1 on 2026-12-17
 hy4-flash-free
 # 4M-token reasoning chat model, tools + PDF input, no independent coding score - source: https://opencode.ai/inference/v1/models 2026-12-05
 subq-savant-1.4-free
 
 # vetoed by owner: glm-5.3-flash-free, jev-1.13-free (see EXCLUDE in tools/model-cascade.sh)
 # retired from the live catalog (cascade script): inkling-2-small-free, crouton-alpha-free, flint-40b-free, beam-free, seaglass-alpha-free (2026-12-13)
-# leader re-read 2026-12-17: benchleader.com/models/deepseek-v4-1-flash-1214 coding 72.7 index 68.8 vs benchleader.com/models/muse-ember-1-1 coding 70.4 index 64.5 - DeepSeek 1214 leads (free id canonical_id=1214 since 2026-12-14); live catalog serves the 10 ranked ids above plus vetoed jev-1.13-free, no unranked free id
+# leader re-read 2026-12-17: benchleader.com/models/deepseek-v4-1-flash-1214 coding 73.0 index 68.8 vs benchleader.com/models/muse-ember-1-1 coding 70.0 index 64.5 - DeepSeek 1214 leads (free id canonical_id=1214 since 2026-12-14); live catalog serves the 10 ranked ids above plus vetoed jev-1.13-free, no unranked free id
