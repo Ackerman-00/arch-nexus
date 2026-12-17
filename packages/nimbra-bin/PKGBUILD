@@ -72,6 +72,10 @@ prepare() {
         printf 'payload has no executable usr/bin/nimbra\n' >&2
         return 1
     fi
+    if [ ! -x "${srcdir}/extract/usr/bin/nimbra-mcp" ]; then
+        printf 'payload has no executable usr/bin/nimbra-mcp\n' >&2
+        return 1
+    fi
     #bundled-wpe:binary-links-libWPEWebKit-from-usr/lib/nimbra-via-runpath
     if [ ! -e "${srcdir}/extract/usr/lib/nimbra/libWPEWebKit-2.0.so.1" ]; then
         printf 'payload has no bundled WPE runtime the binary RUNPATH expects\n' >&2
@@ -80,6 +84,7 @@ prepare() {
 }
 package() {
     install -Dm755 "${srcdir}/extract/usr/bin/nimbra" "${pkgdir}/usr/bin/nimbra"
+    install -Dm755 "${srcdir}/extract/usr/bin/nimbra-mcp" "${pkgdir}/usr/bin/nimbra-mcp"
     install -dm755 "${pkgdir}/usr/lib/nimbra"
     cp -a "${srcdir}/extract/usr/lib/nimbra/." "${pkgdir}/usr/lib/nimbra/"
 
