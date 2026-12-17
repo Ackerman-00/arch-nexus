@@ -42,7 +42,7 @@ optdepends=('gnome-shell-extension-appindicator: org.kde.StatusNotifierItem tray
             'waybar: org.kde.StatusNotifierItem tray host on wlroots compositors'
             'gnome-keyring: org.freedesktop.secrets credential storage'
             'kwallet: KDE Secret Service provider for credential storage'
-            'xdg-desktop-portal: Background portal (open-at-login) and settings portal'
+            'xdg-desktop-portal: org.freedesktop.portal.FileChooser file dialogs and settings portal'
             'xdg-desktop-portal-gtk: FileChooser and settings backend on GTK desktops'
             'xdg-desktop-portal-kde: FileChooser backend on KDE Plasma'
             'xdg-desktop-portal-gnome: FileChooser and settings backend on GNOME'
