@@ -22,6 +22,7 @@ A `PKGBUILD` with a fixed `pkgver` and `sha256sums` never changes by itself. You
 
 A. GitHub release upstream: latest stable tag with
    `gh api repos/OWNER/REPO/releases/latest --jq .tag_name` (strip a leading `v`; ignore drafts and prereleases). Same as current pkgver: stop, nothing to do.
+   - Exception: `freebuff-desktop-v*` tags are all published with GitHub's `prerelease=true` flag (the stable desktop line); `/releases/latest` names the other product line. Take the highest version from `repos/CodebuffAI/codebuff-community/git/matching-refs/tags/freebuff-desktop-v` instead.
 
 B. Distrofile-only upstream (no release API): download the distfile to a temp dir
    (`curl -fsSL -o`), and if it is an AppImage run `--appimage-extract` and read
