@@ -23,7 +23,7 @@ grep -q "archlinux:latest" tools/build-all.sh \
 
 echo "== opencode model pins are live =="
 python3 - <<'PY' || FAIL=1
-import json, re, sys
+import glob, json, re, sys
 rank = set()
 for line in open("tools/model-rank.txt"):
     line = line.split("#", 1)[0].strip()
@@ -38,9 +38,11 @@ for name, a in (cfg.get("agents") or {}).items():
     add((a.get("model") or "").removeprefix("opencode/"), f"opencode.json agents.{name}")
 for mid in ((cfg.get("providers") or {}).get("opencode") or {}).get("models") or {}:
     add(mid, "opencode.json providers.opencode.models")
-for m in re.finditer(r"opencode/([a-z0-9._-]+)", open(".github/workflows/opencode-schedule.yml").read()):
-    if m.group(1) in rank:
-        add(m.group(1), "workflow")
+for wf in sorted(glob.glob(".github/workflows/*.yml")):
+    for m in re.finditer(r"opencode/([a-z0-9._-]+)", open(wf).read()):
+        mid = m.group(1)
+        if mid == "big-pickle" or mid.endswith("-free") or mid in rank:
+            add(mid, wf)
 bad = {k: v for k, v in found.items() if k and k not in rank}
 for k, where in bad.items():
     print(f"FAIL model '{k}' not in tools/model-rank.txt (retired/vetoed?): {sorted(set(where))}")
