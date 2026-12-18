@@ -40,7 +40,7 @@ A fresh Arch install must be able to build every package here without rescue: `b
 
 - Pre-build: `bash tools/check-fresh-install.sh` + `bash tools/check-arch-news.sh` (live). Fix every FAIL.
 - Post-build smoke (record `smoke:` relay lines): build-all PASS per package (includes `desktop-file-validate` + payload-deps evidence), `makepkg --printsrcinfo` parses (aur-push regenerates `.SRCINFO` the same way), installed payload references prove every `depends`/`optdepends` entry (build-all's payload check). GUI runtime features that headless CI cannot prove stay `not-verifiable` teardown rows - never claimed PASS unrun (see Desktop-integration teardown).
-- Electron payloads must not ship a non-setuid `chrome-sandbox` (removed in `package()`; user-namespace sandbox fallback) and must never pass `--no-sandbox`.
+- Electron payloads must not ship a non-setuid `chrome-sandbox` (removed in `package()`; user-namespace sandbox fallback), must not ship Electron self-updater metadata (`app-update.yml`, `package-type`; updates come through pacman/AUR), and must never pass `--no-sandbox`.
 - Publishing is separate from building: only the workflow's token-scoped AUR step pushes to `aur.archlinux.org`. A green build here proves makepkg, not AUR acceptance - the AUR step's own output is the publish proof.
 
 ## Rolling-release tracking

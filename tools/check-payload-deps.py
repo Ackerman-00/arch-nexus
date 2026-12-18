@@ -106,10 +106,15 @@ def main():
     stems = set()
     services = set()
     runtime_clients = set()
+    self_updaters = []
     for payload in payloads:
         stems |= payload_stems(payload)
         services |= payload_services(payload)
         runtime_clients |= payload_tokens(payload, RUNTIME_CLIENT)
+        for dp, _, fs in os.walk(payload):
+            for f in fs:
+                if f in ("app-update.yml", "package-type"):
+                    self_updaters.append(os.path.join(dp, f))
     #data-only-payload:no-elf-means-no-soname-proof-applies
     data_only = not stems and not any(payload_has_elf(p) for p in payloads)
     if not stems and not data_only:
@@ -118,6 +123,10 @@ def main():
     if data_only:
         deps = []
     bad = 0
+    if self_updaters:
+        print("FAIL %s: payload ships Electron self-updater metadata (%s) - strip it in package(), updates come through pacman/AUR"
+              % (build, ", ".join(os.path.basename(p) for p in self_updaters)))
+        bad = 1
     for dep in deps:
         name = re.split(r"[<>=:]", dep)[0].strip()
         ships = package_stems(name)
