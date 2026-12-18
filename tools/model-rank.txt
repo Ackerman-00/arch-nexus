@@ -1,30 +1,33 @@
 # free-model cascade ranking - strongest first, in tiers
 # authority: opencode curated list > live catalog > published independent scores > vendor claims
-# order synced from fedora-nexus 2026-12-13; benchmark re-read 2026-12-17 puts deepseek-v4.1-flash-free (1214) first
+# order synced from fedora-nexus 2026-12-13; benchmark re-read 2026-12-18 puts deepseek-v4.1-flash-free (1214) first
 
 # tier 1 - independently scored leaders
-# benchleader coding 2026-12-17: DeepSeek V4.1 Flash 1214 73.0 index 68.8 vs Muse Ember 1.1 70.0 index 64.5 (catalog deepseek-v4.1-flash-free canonical_id=1214)
+# benchleader 2026-12-17: index 68.7 coding 73; LiveBench 2.0 coding 67.3%; Arena WebDev 1710 - source: https://www.benchleader.com/models/deepseek-v4-1-flash-1214
 deepseek-v4.1-flash-free
-# benchleader coding 2026-12-17: Muse Ember 1.1 coding 70.0, index 64.5; cheapest top-100 model
+# benchleader 2026-12-17: index 64.4 coding 70; LiveBench 2.0 coding 56.8%; Arena WebDev 1645 - source: https://www.benchleader.com/models/muse-ember-1-1
 muse-ember-1.1-free
-# llmbenchmark.ai coding 54.8; fallback when the leader stalls
+# llmbenchmark.ai coding 54.8 (re-read 2026-12-17); fallback when the leader stalls - source: https://llmbenchmark.ai
 mimo-v2.6-flash-free
 
 # tier 2 - scored, lower index or single-source
+# no independent coding score (live catalog 2026-12-18) - source: https://opencode.ai/inference/v1/models
 nemotron-3.5-super-vl-free
-# successor id for the retired flint-40b-free; 262K ctx, no re-confirmed independent score yet - source: https://opencode.ai/inference/v1/models 2026-12-09
+# successor id for the retired flint-40b-free; 262K ctx, no re-confirmed independent score (2026-12-18) - source: https://opencode.ai/inference/v1/models
 flint-v1.1-free
-# stealth id, 200K ctx, slowest median of the free roster - last resort for long edits
+# stealth id, 200K ctx, slowest median of the free roster - last resort for long edits (live catalog 2026-12-18) - source: https://opencode.ai/inference/v1/models
 big-pickle
 
-# tier 3 - no independent coding score (live catalog re-verified 2026-12-11)
+# tier 3 - no independent coding score (live catalog re-verified 2026-12-18)
+# no independent coding score (live catalog 2026-12-18) - source: https://opencode.ai/inference/v1/models
 nemotron-3.5-lightning-free
+# no independent coding score (live catalog 2026-12-18) - source: https://opencode.ai/inference/v1/models
 iceman-free
-# Hy4 flash launch 2026-11-16 (Tencent): long-horizon coding regressed vs Hy4; benchleader coding 62.0 index 54.1 on 2026-12-17
+# benchleader 2026-12-17: Hy4 Flash coding 62.0 index 54.1 - source: https://www.benchleader.com/models/hy4-flash
 hy4-flash-free
-# 4M-token reasoning chat model, tools + PDF input, no independent coding score - source: https://opencode.ai/inference/v1/models 2026-12-05
+# 4M-token reasoning chat model, tools + PDF input, no independent coding score - source: https://opencode.ai/inference/v1/models 2026-12-18
 subq-savant-1.4-free
 
 # vetoed by owner: glm-5.3-flash-free, jev-1.13-free (see EXCLUDE in tools/model-cascade.sh)
 # retired from the live catalog (cascade script): inkling-2-small-free, crouton-alpha-free, flint-40b-free, beam-free, seaglass-alpha-free (2026-12-13)
-# leader re-read 2026-12-17: benchleader.com/models/deepseek-v4-1-flash-1214 coding 73.0 index 68.8 vs benchleader.com/models/muse-ember-1-1 coding 70.0 index 64.5 - DeepSeek 1214 leads (free id canonical_id=1214 since 2026-12-14); live catalog serves the 10 ranked ids above plus vetoed jev-1.13-free, no unranked free id
+# leader re-read 2026-12-18: benchleader.com/models/deepseek-v4-1-flash-1214 index 68.7 coding 73 vs benchleader.com/models/muse-ember-1-1 index 64.4 coding 70 - DeepSeek 1214 leads; live catalog serves the 10 ranked ids above plus vetoed jev-1.13-free, no unranked free id
