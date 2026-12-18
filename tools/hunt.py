@@ -70,6 +70,45 @@ for path in sorted(glob.glob("packages/*/PKGBUILD")):
     except Exception as exc:
         hunt("upstream-head", False, f"{path}: {exc}")
 
+# upstream-tag: GitHub-hosted packages must match the newest upstream tag (HEAD only proves the old URL still exists)
+def _vkey(v):
+    return [(0, int(p)) if p.isdigit() else (1, p) for p in re.findall(r"[0-9]+|[A-Za-z]+", v)]
+
+for path in sorted(glob.glob("packages/*/PKGBUILD")):
+    text = open(path).read()
+    m = re.search(r"^source=\(\s*'([^']+)'", text, re.M) or re.search(r'^source=\(\s*"([^"]+)"', text, re.M)
+    vm = re.search(r"^pkgver=([^\s'\"]+)", text, re.M)
+    if not m or not vm:
+        continue
+    pkgver = vm.group(1)
+    url = m.group(1).split("::")[-1].replace("${pkgver}", pkgver).replace("$pkgver", pkgver)
+    g = re.match(r"^https://github\.com/([^/]+)/([^/]+)/(?:releases/download|archive/refs/tags)/([^/]+?)(?:\.tar\.gz|\.zip|\.tgz)?(?:/|$)", url)
+    if not g or not g.group(3).endswith(pkgver):
+        print(f"hunt: upstream-tag - SKIP - {path}: no GitHub tag/release feed in source URL")
+        continue
+    owner, repo, tag = g.group(1), g.group(2), g.group(3)
+    prefix = tag[:-len(pkgver)]
+    try:
+        r = subprocess.run(["gh", "api", f"repos/{owner}/{repo}/git/matching-refs/tags/{prefix}"], capture_output=True, text=True, timeout=60)
+        if r.returncode != 0 or not r.stdout.strip():
+            raise RuntimeError((r.stderr or "no tags").strip().splitlines()[0])
+        refs = json.loads(r.stdout)
+        versions = []
+        for ref in refs:
+            name = ref.get("ref", "")
+            if not name.startswith("refs/tags/" + prefix):
+                continue
+            suffix = name[len("refs/tags/" + prefix):]
+            if re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", suffix):
+                versions.append(suffix)
+        if not versions:
+            raise RuntimeError(f"no version tags under {prefix}")
+        newest = max(versions, key=_vkey)
+        hunt("upstream-tag", newest == pkgver or _vkey(newest) <= _vkey(pkgver),
+             f"{path}: newest tag {prefix}{newest} pkgver={pkgver}")
+    except Exception as exc:
+        print(f"hunt: upstream-tag - SKIP - {path}: upstream tag lookup unavailable ({exc})")
+
 # models: cascade leader + catalog announcements, live
 out = subprocess.run(["bash", "tools/model-cascade.sh"], capture_output=True, text=True, timeout=90)
 lines = out.stdout.strip().splitlines()
