@@ -3,9 +3,9 @@
 # order synced from fedora-nexus 2026-12-13; benchmark re-read 2026-12-18 puts deepseek-v4.1-flash-free (1214) first
 
 # tier 1 - independently scored leaders
-# benchleader 2026-12-17: index 68.7 coding 73; LiveBench 2.0 coding 67.3%; Arena WebDev 1710 - source: https://www.benchleader.com/models/deepseek-v4-1-flash-1214
+# benchleader 2026-12-18: index 67.8 coding 73; LiveBench 2.0 coding 67.3%; Arena WebDev 1710 - source: https://www.benchleader.com/models/deepseek-v4-1-flash-1214
 deepseek-v4.1-flash-free
-# benchleader 2026-12-17: index 64.4 coding 70; LiveBench 2.0 coding 56.8%; Arena WebDev 1645 - source: https://www.benchleader.com/models/muse-ember-1-1
+# benchleader 2026-12-18: index 64.7 coding 70; LiveBench 2.0 coding 56.8%; Arena WebDev 1645 - source: https://www.benchleader.com/models/muse-ember-1-1
 muse-ember-1.1-free
 # llmbenchmark.ai coding 54.8 (re-read 2026-12-17); fallback when the leader stalls - source: https://llmbenchmark.ai
 mimo-v2.6-flash-free
@@ -30,4 +30,4 @@ subq-savant-1.4-free
 
 # vetoed by owner: glm-5.3-flash-free, jev-1.13-free (see EXCLUDE in tools/model-cascade.sh)
 # retired from the live catalog (cascade script): inkling-2-small-free, crouton-alpha-free, flint-40b-free, beam-free, seaglass-alpha-free (2026-12-13)
-# leader re-read 2026-12-18: benchleader.com/models/deepseek-v4-1-flash-1214 index 68.7 coding 73 vs benchleader.com/models/muse-ember-1-1 index 64.4 coding 70 - DeepSeek 1214 leads; live catalog serves the 10 ranked ids above plus vetoed jev-1.13-free, no unranked free id
+# leader re-read 2026-12-18: benchleader.com/models/deepseek-v4-1-flash-1214 index 67.8 coding 73 vs benchleader.com/models/muse-ember-1-1 index 64.7 coding 70 - DeepSeek 1214 leads; live catalog serves the 10 ranked ids above plus vetoed jev-1.13-free, no unranked free id
