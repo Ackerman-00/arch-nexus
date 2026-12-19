@@ -107,14 +107,22 @@ def main():
     services = set()
     runtime_clients = set()
     self_updaters = []
+    enchant_payload = False
+    bundled_dicts = False
     for payload in payloads:
         stems |= payload_stems(payload)
         services |= payload_services(payload)
         runtime_clients |= payload_tokens(payload, RUNTIME_CLIENT)
+        if "/usr/share/hunspell" in payload_tokens(payload, r"/usr/share/hunspell"):
+            enchant_payload = True
         for dp, _, fs in os.walk(payload):
             for f in fs:
                 if f in ("app-update.yml", "package-type"):
                     self_updaters.append(os.path.join(dp, f))
+                if f.endswith((".dic", ".aff")):
+                    bundled_dicts = True
+                if f.startswith("libenchant-2.so") or f == "enchant_hunspell.so":
+                    enchant_payload = True
     #data-only-payload:no-elf-means-no-soname-proof-applies
     data_only = not stems and not any(payload_has_elf(p) for p in payloads)
     if not stems and not data_only:
@@ -153,7 +161,8 @@ def main():
             found = SERVICE_RE.search(dep)
             if found:
                 service = found.group(0)
-                if service not in services:
+                #service-scan:rodata-concatenates-neighbouring-strings-so-match-substring
+                if not any(service in token for token in services):
                     print("FAIL %s: optdepends declares %s but the installed payload never references it - drop it or fix the evidence"
                           % (re.split(r"[<>=:]", dep)[0].strip(), service))
                     bad = 1
@@ -176,6 +185,9 @@ def main():
         bad = 1
     if any("enable-speech-dispatcher" in token for token in runtime_clients) and "speech-dispatcher" not in opt_names:
         print("FAIL %s: payload enables speech-dispatcher but optdepends lacks speech-dispatcher" % build)
+        bad = 1
+    if enchant_payload and not bundled_dicts and not any(n.startswith(("hunspell", "myspell")) for n in opt_names):
+        print("FAIL %s: payload invokes enchant/hunspell spellcheck but ships no dictionaries and optdepends declares no hunspell-* dictionary package" % build)
         bad = 1
     if bad:
         return 1

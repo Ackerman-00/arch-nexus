@@ -2,7 +2,7 @@
 # depends: DT_NEEDED union of installed ELFs (main binary + bundled usr/lib/nimbra WPE runtime, RUNPATH $ORIGIN/../lib/nimbra) minus bundled sonames, plus by-name libvulkan/libEGL, from nimbra 0.1.75 deb, resolved against core+extra 2026-12-19
 pkgname=nimbra-bin
 pkgver=0.1.75
-pkgrel=1
+pkgrel=2
 pkgdesc="A calm, fast email client"
 arch=('x86_64')
 url="https://nimbra.me"
@@ -50,7 +50,8 @@ optdepends=('gnome-shell-extension-appindicator: org.kde.StatusNotifierItem tray
             'networkmanager: network state change notifications'
             'vulkan-radeon: AMD GPU Vulkan ICD for the wgpu renderer'
             'vulkan-intel: Intel GPU Vulkan ICD for the wgpu renderer'
-            'vulkan-swrast: lavapipe software Vulkan ICD fallback for wgpu')
+            'vulkan-swrast: lavapipe software Vulkan ICD fallback for wgpu'
+            'hunspell-en_us: English (US) dictionary for the WebKit enchant hunspell spellchecker')
 makedepends=('xz'
              'zstd')
 source=("nimbra_${pkgver}_amd64.deb::https://github.com/nimbra-mail/desktop/releases/download/v${pkgver}/nimbra_${pkgver}_amd64.deb")
