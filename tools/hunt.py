@@ -104,8 +104,19 @@ for path in sorted(glob.glob("packages/*/PKGBUILD")):
         if not versions:
             raise RuntimeError(f"no version tags under {prefix}")
         newest = max(versions, key=_vkey)
+        newest_tag = f"{prefix}{newest}"
+        #release-asset: a newer tag with no matching distfile asset is not packageable
+        if newest != pkgver and _vkey(newest) > _vkey(pkgver) and "/releases/download/" in url:
+            asset_url = url.replace(f"/{tag}/", f"/{newest_tag}/").replace(pkgver, newest)
+            try:
+                status, _, _ = fetch(asset_url, method="HEAD")
+            except urllib.error.HTTPError as exc:
+                status = exc.code
+            if status == 404:
+                hunt("upstream-tag", True, f"{path}: newest tag {newest_tag} has no asset {asset_url.rsplit('/', 1)[-1]} (pkgver={pkgver} is newest packageable)")
+                continue
         hunt("upstream-tag", newest == pkgver or _vkey(newest) <= _vkey(pkgver),
-             f"{path}: newest tag {prefix}{newest} pkgver={pkgver}")
+             f"{path}: newest tag {newest_tag} pkgver={pkgver}")
     except Exception as exc:
         print(f"hunt: upstream-tag - SKIP - {path}: upstream tag lookup unavailable ({exc})")
 
