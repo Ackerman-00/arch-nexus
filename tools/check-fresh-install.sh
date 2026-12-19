@@ -24,11 +24,12 @@ grep -q "archlinux:latest" tools/build-all.sh \
 echo "== opencode model pins are live =="
 python3 - <<'PY' || FAIL=1
 import glob, json, re, sys
-rank = set()
+rank = []
 for line in open("tools/model-rank.txt"):
     line = line.split("#", 1)[0].strip()
     if line:
-        rank.add(line)
+        rank.append(line)
+rank_set = set(rank)
 cfg = json.load(open("opencode.json"))
 found = {}
 def add(mid, where):
@@ -41,12 +42,32 @@ for mid in ((cfg.get("providers") or {}).get("opencode") or {}).get("models") or
 for wf in sorted(glob.glob(".github/workflows/*.yml")):
     for m in re.finditer(r"opencode/([a-z0-9._-]+)", open(wf).read()):
         mid = m.group(1)
-        if mid == "big-pickle" or mid.endswith("-free") or mid in rank:
+        if mid == "big-pickle" or mid.endswith("-free") or mid in rank_set:
             add(mid, wf)
-bad = {k: v for k, v in found.items() if k and k not in rank}
+bad = {k: v for k, v in found.items() if k and k not in rank_set}
 for k, where in bad.items():
     print(f"FAIL model '{k}' not in tools/model-rank.txt (retired/vetoed?): {sorted(set(where))}")
-print(f"OK   {len(found)} model ids pinned, all live" if not bad else f"FAIL {len(bad)} stale model id(s)")
+#leader-sync:model-rank-leader-must-match-defaults-and-cascade-fallback
+leader = rank[0] if rank else ""
+if not leader:
+    print("FAIL tools/model-rank.txt has no ranked model")
+    bad["leader"] = ["tools/model-rank.txt"]
+elif cfg.get("model") != f"opencode/{leader}":
+    print(f"FAIL opencode.json default {cfg.get('model')} is not model-rank leader opencode/{leader}")
+    bad["leader"] = ["opencode.json"]
+else:
+    agent_bad = [(name, a.get("model")) for name, a in (cfg.get("agents") or {}).items()
+                 if a.get("model") and a.get("model") != f"opencode/{leader}"]
+    wftext = open(".github/workflows/opencode-schedule.yml").read()
+    m = re.search(r"CASCADE=\(([^)]*)\)", wftext)
+    fallback = m.group(1).split()[0] if m and m.group(1).split() else ""
+    if agent_bad:
+        print(f"FAIL opencode.json agent defaults {agent_bad} are not model-rank leader opencode/{leader}")
+        bad["leader"] = ["opencode.json"]
+    elif fallback != f"opencode/{leader}":
+        print(f"FAIL workflow cascade fallback {fallback or 'missing'} is not model-rank leader opencode/{leader}")
+        bad["leader"] = [".github/workflows/opencode-schedule.yml"]
+print(f"OK   {len(found)} model ids pinned, all live" if not bad else f"FAIL {len(bad)} stale model id(s)/leader drift")
 sys.exit(1 if bad else 0)
 PY
 
