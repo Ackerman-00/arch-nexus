@@ -107,12 +107,14 @@ def main():
     services = set()
     runtime_clients = set()
     self_updaters = []
+    sandbox_helpers = set()
     enchant_payload = False
     bundled_dicts = False
     for payload in payloads:
         stems |= payload_stems(payload)
         services |= payload_services(payload)
         runtime_clients |= payload_tokens(payload, RUNTIME_CLIENT)
+        sandbox_helpers |= payload_tokens(payload, r"/usr/bin/(?:bwrap|xdg-dbus-proxy)")
         if "/usr/share/hunspell" in payload_tokens(payload, r"/usr/share/hunspell"):
             enchant_payload = True
         for dp, _, fs in os.walk(payload):
@@ -192,6 +194,12 @@ def main():
         bad = 1
     if {"libva", "libva-drm"} & stems and "libva" not in (dep_names | opt_names):
         print("FAIL %s: payload references libva VA-API but neither depends nor optdepends declares libva" % build)
+        bad = 1
+    if "/usr/bin/bwrap" in sandbox_helpers and "bubblewrap" not in (dep_names | opt_names):
+        print("FAIL %s: payload invokes /usr/bin/bwrap but neither depends nor optdepends declares bubblewrap" % build)
+        bad = 1
+    if "/usr/bin/xdg-dbus-proxy" in sandbox_helpers and "xdg-dbus-proxy" not in (dep_names | opt_names):
+        print("FAIL %s: payload invokes /usr/bin/xdg-dbus-proxy but neither depends nor optdepends declares xdg-dbus-proxy" % build)
         bad = 1
     if enchant_payload and not bundled_dicts and not any(n.startswith(("hunspell", "myspell")) for n in opt_names):
         print("FAIL %s: payload invokes enchant/hunspell spellcheck but ships no dictionaries and optdepends declares no hunspell-* dictionary package" % build)
