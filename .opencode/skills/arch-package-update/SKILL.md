@@ -18,7 +18,8 @@ A `PKGBUILD` with a fixed `pkgver` and `sha256sums` never changes by itself. You
   - `packages/openchamber-desktop-bin` (GitHub openchamber/openchamber releases, linux-amd64 deb plus the upstream LICENSE at the same tag; `prepare()` verifies the deb control Version and patchelf-fixes RUNPATHs under `resources/app.asar.unpacked`).
   - `packages/freebuff-desktop-bin` (GitHub CodebuffAI/codebuff-community `freebuff-desktop-v<ver>` tags - the repo's generic latest tag is a different product line - linux-amd64 deb plus the upstream LICENSE at the same tag; `prepare()` verifies the deb control Version). Deb members are extracted by wildcard (`control.tar.*`/`data.tar.*`): upstream compression varies (xz vs gz).
 
-## 2. Update each package. Use the first method that works
+## 2. Update each package. Use the first method that works.
+   - Re-derive `license=` from the payload itself (deb `copyright`/AppImage desktop/tarball `COPYING`/metainfo `project_license`), never carry the old line forward unverified; an SPDX mismatch is a packaging bug.
 
 A. GitHub release upstream: latest stable tag with
    `gh api repos/OWNER/REPO/releases/latest --jq .tag_name` (strip a leading `v`; ignore drafts and prereleases). Same as current pkgver: stop, nothing to do.
