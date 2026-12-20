@@ -46,4 +46,22 @@ if agents != workflow:
 print("OK   skill pins agree AGENTS/workflow")
 PY
 [ "$fail" -eq 0 ] && echo "OK   skill list matches .opencode/skills"
+#skill-links:mirrored-skill-docs-reference-sibling-files
+python3 - <<'PY' || fail=1
+import glob, os, re, sys
+
+bad = []
+for path in glob.glob(".opencode/skills/**/*.md", recursive=True):
+    base = os.path.dirname(path)
+    for m in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", open(path).read()):
+        target = m.group(1).split("#")[0]
+        if not target or "://" in target or target.startswith("/"):
+            continue
+        if not os.path.exists(os.path.join(base, target)):
+            bad.append(f"{path}: broken link {target}")
+if bad:
+    print("\n".join("FAIL " + b for b in bad))
+    sys.exit(1)
+print("OK   skill markdown links resolve")
+PY
 exit "$fail"
