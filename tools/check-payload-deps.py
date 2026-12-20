@@ -178,6 +178,7 @@ def main():
                       % (name, ", ".join(sorted(ships)[:4])))
                 bad = 1
     opt_names = {re.split(r"[<>=:]", dep)[0].strip() for dep in optdeps}
+    dep_names = {re.split(r"[<>=:]", dep)[0].strip() for dep in deps}
     if {"libpulse.so.0", "libpipewire-0.3.so.0"} & runtime_clients and not (
             opt_names & {"pipewire", "pipewire-pulse", "pulseaudio"}):
         print("FAIL %s: payload references libpulse/libpipewire audio clients but optdepends declares no audio server service (pipewire/pulseaudio)"
@@ -185,6 +186,12 @@ def main():
         bad = 1
     if any("enable-speech-dispatcher" in token for token in runtime_clients) and "speech-dispatcher" not in opt_names:
         print("FAIL %s: payload enables speech-dispatcher but optdepends lacks speech-dispatcher" % build)
+        bad = 1
+    if any("org.freedesktop.NetworkManager" in token for token in services) and "networkmanager" not in opt_names:
+        print("FAIL %s: payload references org.freedesktop.NetworkManager but optdepends declares no networkmanager service" % build)
+        bad = 1
+    if {"libva", "libva-drm"} & stems and "libva" not in (dep_names | opt_names):
+        print("FAIL %s: payload references libva VA-API but neither depends nor optdepends declares libva" % build)
         bad = 1
     if enchant_payload and not bundled_dicts and not any(n.startswith(("hunspell", "myspell")) for n in opt_names):
         print("FAIL %s: payload invokes enchant/hunspell spellcheck but ships no dictionaries and optdepends declares no hunspell-* dictionary package" % build)
