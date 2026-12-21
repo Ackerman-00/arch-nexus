@@ -77,6 +77,23 @@ else
   echo "OK   no pinned docker refs"
 fi
 
+#prompt-heredoc:unquoted-heredoc-runs-backticks-as-commands-in-the-prompt
+echo "== prompt heredoc backtick guard =="
+python3 - <<'PY' || FAIL=1
+import re, sys
+lines = open(".github/workflows/opencode-schedule.yml").read().splitlines()
+start = next((i for i, l in enumerate(lines) if 'PROMPT="$(cat <<EOF' in l), None)
+end = next((i for i, l in enumerate(lines) if start is not None and i > start and l.strip() == "EOF"), None)
+if start is None or end is None:
+    print("FAIL cannot locate the scheduler PROMPT heredoc")
+    sys.exit(1)
+bad = [start + 2 + n for n, l in enumerate(lines[start + 1:end]) if re.search(r"(?<!\\)`", l)]
+if bad:
+    print("FAIL unescaped backticks in the prompt heredoc run as commands at line(s): %s" % ", ".join(map(str, bad)))
+    sys.exit(1)
+print("OK   scheduler prompt heredoc has no unescaped backticks")
+PY
+
 if [ "$FAIL" -ne 0 ]; then
   echo "WORKFLOW VALIDATION FAILED - do not push"
   exit 1
