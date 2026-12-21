@@ -74,6 +74,37 @@ def package_stems(pkg):
     return stems
 
 
+def installed_dep_map():
+    try:
+        out = subprocess.run(["pacman", "-Qi"], capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    deps = {}
+    for block in out.split("\n\n"):
+        name = re.search(r"^Name\s*:\s*(\S+)", block, re.M)
+        if not name:
+            continue
+        dep = re.search(r"^Depends On\s*:\s*(.*)$", block, re.M)
+        names = []
+        if dep:
+            names = [re.split(r"[<>=:]", d)[0] for d in dep.group(1).split()]
+            names = [n for n in names if n != "None"]
+        deps[name.group(1)] = names
+    return deps
+
+
+def dependency_closure(names, deps):
+    seen = set()
+    stack = list(names)
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        stack.extend(deps.get(n, []))
+    return seen
+
+
 def array_block(text, name):
     m = re.search(r"^%s=\(" % name, text, re.M)
     if not m:
@@ -201,6 +232,10 @@ def main():
         bad = 1
     if "/usr/bin/xdg-dbus-proxy" in sandbox_helpers and "xdg-dbus-proxy" not in (dep_names | opt_names):
         print("FAIL %s: payload invokes /usr/bin/xdg-dbus-proxy but neither depends nor optdepends declares xdg-dbus-proxy" % build)
+        bad = 1
+    #wayland-probe:dlopen-by-name-needs-wayland-in-depends-closure
+    if {"libwayland-client", "libwayland-egl"} & stems and "wayland" not in dependency_closure(dep_names, installed_dep_map()):
+        print("FAIL %s: payload dlopens libwayland-client/libwayland-egl by name but depends does not pull wayland" % build)
         bad = 1
     if enchant_payload and not bundled_dicts and not any(n.startswith(("hunspell", "myspell")) for n in opt_names):
         print("FAIL %s: payload invokes enchant/hunspell spellcheck but ships no dictionaries and optdepends declares no hunspell-* dictionary package" % build)
