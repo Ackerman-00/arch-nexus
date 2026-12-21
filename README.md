@@ -15,8 +15,8 @@ packages/
                        Hatter rounded-square icon theme (GPL-3.0-or-later),
                        built with build.sh from the upstream source tarball
                        (base + colour + Yaru variants); AUR: hatter-icon-theme-bin
-  nimbra-bin/          Nimbra mail client (MIT), repacked from the upstream
-                       amd64 deb; AUR: nimbra-bin
+  nimbra-bin/          Nimbra mail client (GPL-3.0-or-later), repacked from
+                       the upstream amd64 deb; AUR: nimbra-bin
   openchamber-desktop-bin/
                        OpenChamber desktop (MIT, Electron), repacked from
                        the upstream amd64 deb under /opt with an

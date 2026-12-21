@@ -222,6 +222,36 @@ else
   fail "cleanup job does not checkout ref: main - trigger-SHA verifier misreports relay run_id (issues 5/6)"
 fi
 
+#readme-license:hand-maintained-readme-licence-drifts-from-pkgbuild
+echo "== README license parity =="
+python3 - <<'PY' || FAIL=1
+import glob, re, sys
+readme = open("README.md").read().splitlines()
+bad = 0
+for path in sorted(glob.glob("packages/*/PKGBUILD")):
+    pkg = path.split("/")[1]
+    m = re.search(r"^license=\(\s*'([^']+)'", open(path).read(), re.M)
+    if not m or m.group(1).startswith("LicenseRef-"):
+        continue
+    lic = m.group(1)
+    pat = re.compile(r"^\s+%s/(\s|$)" % re.escape(pkg))
+    idx = next((i for i, l in enumerate(readme) if pat.match(l)), None)
+    if idx is None:
+        print("FAIL README has no entry for %s" % pkg)
+        bad = 1
+        continue
+    block = [pat.sub("", readme[idx], count=1)]
+    for l in readme[idx + 1:]:
+        if not l.strip() or re.match(r"^\s{2}\S", l):
+            break
+        block.append(l)
+    if not re.search(r"(?<![A-Za-z0-9.+-])%s(?![A-Za-z0-9.+-])" % re.escape(lic), " ".join(block)):
+        print("FAIL README license for %s does not state %s (PKGBUILD license=)" % (pkg, lic))
+        bad = 1
+print("OK   README license strings match PKGBUILD license= entries" if not bad else "FAIL README license drift")
+sys.exit(1 if bad else 0)
+PY
+
 echo "== launch smoke wired =="
 test -x tools/launch-smoke.sh \
   && ok "tools/launch-smoke.sh present and executable" || fail "tools/launch-smoke.sh missing/not executable"
