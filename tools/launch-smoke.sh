@@ -59,7 +59,11 @@ for pkg in "${PKGS[@]}"; do
       grep -iE "setuid_sandbox_host|missing shared library|cannot open shared object|Segmentation fault" /tmp/launch.log | head -5
       exit 1
     fi
-    if [ "$rc" = "124" ]; then
+    if grep -qiE "No usable sandbox" /tmp/launch.log; then
+      #sandbox-fatal:userns-blocked-containers-cannot-run-unsandboxed-electron
+      echo "LAUNCH $pkg INCONCLUSIVE sandbox FATAL in container (userns blocked; package ships no setuid chrome-sandbox by policy)"
+      grep -iE "No usable sandbox" /tmp/launch.log | head -2
+    elif [ "$rc" = "124" ]; then
       echo "LAUNCH $pkg PASS still running at 20s under xvfb (Exec=$exe)"
     else
       echo "LAUNCH $pkg INCONCLUSIVE exited rc=$rc before timeout, no fatal markers (headless limits - record honestly)"
