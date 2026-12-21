@@ -53,7 +53,12 @@ for pkg in "${PKGS[@]}"; do
     chown -R builder:builder "$HOME" "$XDG_RUNTIME_DIR"
     #launch-as-builder: Electron refuses to run as root without --no-sandbox
     rc=0
-    timeout 20 runuser -u builder -- xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- "$exe" > /tmp/launch.log 2>&1 || rc=$?
+    timeout 20 runuser -u builder -- xvfb-run -a -s "-screen 0 1280x800x24" \
+      dbus-run-session -- sh -c "dbus-monitor --session >/tmp/dbus.log 2>&1 & exec \"\$1\"" _ "$exe" \
+      > /tmp/launch.log 2>&1 || rc=$?
+    #dbus-observe:runtime-proof-of-portal/tray/notification calls; absence is not proof a feature is broken
+    names=$(grep -oE "org\.(kde\.StatusNotifier[A-Za-z]*|freedesktop\.portal[A-Za-z.]*|freedesktop\.Notifications|freedesktop\.Secret[A-Za-z.]*)" /tmp/dbus.log 2>/dev/null | sort -u | paste -sd, - || true)
+    echo "DBUS $pkg observed=${names:-none}"
     if grep -qiE "setuid_sandbox_host|missing shared library|cannot open shared object|Segmentation fault" /tmp/launch.log; then
       echo "LAUNCH $pkg FAIL fatal markers in launch log:"
       grep -iE "setuid_sandbox_host|missing shared library|cannot open shared object|Segmentation fault" /tmp/launch.log | head -5
