@@ -102,6 +102,7 @@ def main():
     block = array_block(text, "depends")
     deps = re.findall(r"'([^']+)'", block) if block else []
     optdep_block = array_block(text, "optdepends")
+    optdep_text = optdep_block or ""
     optdeps = re.findall(r"'([^']+)'", optdep_block) if optdep_block else []
     stems = set()
     services = set()
@@ -204,6 +205,16 @@ def main():
     if enchant_payload and not bundled_dicts and not any(n.startswith(("hunspell", "myspell")) for n in opt_names):
         print("FAIL %s: payload invokes enchant/hunspell spellcheck but ships no dictionaries and optdepends declares no hunspell-* dictionary package" % build)
         bad = 1
+    #service-reverse:payload-service-references-need-a-declared-provider
+    for ref_tokens, opt_tokens, label in (
+        (("org.freedesktop.portal.",), ("org.freedesktop.portal.",), "xdg-desktop-portal portal service"),
+        (("org.freedesktop.Notifications",), ("org.freedesktop.Notifications",), "notification daemon service"),
+        (("org.freedesktop.Secret.", "org.freedesktop.secrets"), ("org.freedesktop.secrets", "org.freedesktop.Secret.Service"), "org.freedesktop.secrets credential service"),
+        (("org.kde.StatusNotifierItem",), ("org.kde.StatusNotifierItem",), "StatusNotifier tray host"),
+    ):
+        if any(t in s for s in services for t in ref_tokens) and not any(t in optdep_text for t in opt_tokens):
+            print("FAIL %s: payload references %s but optdepends declares no %s" % (build, "/".join(ref_tokens), label))
+            bad = 1
     if bad:
         return 1
     if data_only:
