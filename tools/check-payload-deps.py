@@ -59,10 +59,16 @@ def payload_has_elf(path):
     return False
 
 
+_PACKAGE_STEMS = {}
+
+
 def package_stems(pkg):
+    if pkg in _PACKAGE_STEMS:
+        return _PACKAGE_STEMS[pkg]
     try:
         out = subprocess.run(["pacman", "-Ql", pkg], capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
+        _PACKAGE_STEMS[pkg] = None
         return None
     stems = set()
     for line in out.splitlines():
@@ -71,7 +77,73 @@ def package_stems(pkg):
         base = os.path.basename(line.split(None, 1)[1])
         if ".so" in base:
             stems.add(base.split(".so")[0])
+    _PACKAGE_STEMS[pkg] = stems
     return stems
+
+
+def desktop_scheme_claims(payloads):
+    claims = set()
+    for payload in payloads:
+        for dp, _, fs in os.walk(payload):
+            for f in fs:
+                if not f.endswith(".desktop"):
+                    continue
+                try:
+                    text = open(os.path.join(dp, f), errors="replace").read()
+                except OSError:
+                    continue
+                for m in re.finditer(r"x-scheme-handler/([a-zA-Z0-9+.-]+)", text):
+                    claims.add(m.group(1).lower())
+    return claims
+
+
+def scheme_evidence(payloads, schemes):
+    found = set()
+    pats = {s: (s + "://").encode() for s in schemes}
+    for payload in payloads:
+        for dp, _, fs in os.walk(payload):
+            for f in fs:
+                if f.endswith(".desktop"):
+                    continue
+                p = os.path.join(dp, f)
+                try:
+                    b = open(p, "rb").read()
+                except OSError:
+                    continue
+                for s, pat in pats.items():
+                    if s not in found and (pat in b or ("x-scheme-handler/" + s).encode() in b):
+                        found.add(s)
+    return found
+
+
+def payload_elf_needed(payloads):
+    needed = set()
+    bundled = set()
+    for payload in payloads:
+        for dp, _, fs in os.walk(payload):
+            for f in fs:
+                p = os.path.join(dp, f)
+                try:
+                    with open(p, "rb") as fh:
+                        if fh.read(4) != b"\x7fELF":
+                            continue
+                except OSError:
+                    continue
+                base = os.path.basename(p)
+                if ".so" in base:
+                    bundled.add(base.split(".so")[0])
+                try:
+                    out = subprocess.run(["readelf", "-dW", p], capture_output=True, text=True, check=True).stdout
+                except FileNotFoundError:
+                    raise RuntimeError("readelf not found - install binutils (base-devel)")
+                except subprocess.CalledProcessError as exc:
+                    raise RuntimeError("readelf failed on %s: %s" % (p, (exc.stderr or "").strip()))
+                for m in re.finditer(r"\(NEEDED\)\s+Shared library: \[([^\]]+)\]", out):
+                    needed.add(m.group(1))
+                m = re.search(r"\(SONAME\)\s+Library soname: \[([^\]]+)\]", out)
+                if m and ".so" in m.group(1):
+                    bundled.add(m.group(1).split(".so")[0])
+    return needed, bundled
 
 
 def installed_dep_map():
@@ -169,6 +241,14 @@ def main():
         print("FAIL %s: payload ships Electron self-updater metadata (%s) - strip it in package(), updates come through pacman/AUR"
               % (build, ", ".join(os.path.basename(p) for p in self_updaters)))
         bad = 1
+    #scheme-claim:desktop-MimeType-handler-must-have-payload-evidence
+    claims = desktop_scheme_claims(payloads)
+    if claims:
+        evidenced = scheme_evidence(payloads, claims)
+        for scheme in sorted(claims - evidenced):
+            print("FAIL %s: desktop entry claims x-scheme-handler/%s but payload has no %s:// handler - drop the MimeType or fix it"
+                  % (build, scheme, scheme))
+            bad = 1
     for dep in deps:
         name = re.split(r"[<>=:]", dep)[0].strip()
         ships = package_stems(name)
@@ -213,6 +293,28 @@ def main():
                 bad = 1
     opt_names = {re.split(r"[<>=:]", dep)[0].strip() for dep in optdeps}
     dep_names = {re.split(r"[<>=:]", dep)[0].strip() for dep in deps}
+    #soname-closure:every-DT_NEEDED-soname-must-be-bundled-or-supplied-by-depends-closure
+
+    if not data_only:
+        try:
+            needed, bundled_stems = payload_elf_needed(payloads)
+        except RuntimeError as exc:
+            print("FAIL %s: cannot inspect payload DT_NEEDED: %s" % (build, exc))
+            return 1
+        closure = dependency_closure(dep_names | {"glibc"}, installed_dep_map())
+        closure_stems = set()
+        for name in sorted(closure):
+            stems_pkg = package_stems(name)
+            if stems_pkg:
+                closure_stems |= stems_pkg
+        for soname in sorted(needed):
+            stem = soname.split(".so")[0]
+            if stem in bundled_stems:
+                continue
+            if stem not in closure_stems:
+                print("FAIL %s: payload DT_NEEDED %s is neither bundled nor shipped by the depends closure - add its provider to depends"
+                      % (build, soname))
+                bad = 1
     if {"libpulse.so.0", "libpipewire-0.3.so.0"} & runtime_clients and not (
             opt_names & {"pipewire", "pipewire-pulse", "pulseaudio"}):
         print("FAIL %s: payload references libpulse/libpipewire audio clients but optdepends declares no audio server service (pipewire/pulseaudio)"
