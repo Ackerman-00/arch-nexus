@@ -350,6 +350,7 @@ def main():
         (("org.kde.StatusNotifierItem",), ("org.kde.StatusNotifierItem",), "StatusNotifier tray host"),
         (("org.freedesktop.GeoClue2",), ("org.freedesktop.GeoClue2",), "geoclue geolocation service"),
         (("org.freedesktop.UPower",), ("org.freedesktop.UPower",), "upower battery/power-profile service"),
+        (("org.freedesktop.RealtimeKit1",), ("org.freedesktop.RealtimeKit1",), "rtkit real-time scheduling service"),
     ):
         if any(t in s for s in services for t in ref_tokens) and not any(t in optdep_text for t in opt_tokens):
             print("FAIL %s: payload references %s but optdepends declares no %s" % (build, "/".join(ref_tokens), label))
