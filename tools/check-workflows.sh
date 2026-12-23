@@ -94,6 +94,35 @@ if bad:
 print("OK   scheduler prompt heredoc has no unescaped backticks")
 PY
 
+echo "== cascade errexit guard =="
+#cascade-errexit:actions-bash-e-aborts-step-before-PIPESTATUS-retry-logic
+python3 - <<'PY' || FAIL=1
+import re, sys
+bad = []
+for path in (".github/workflows/opencode-schedule.yml", ".github/workflows/opencode.yml"):
+    lines = open(path).read().splitlines()
+    start = next((i for i, l in enumerate(lines) if l.strip() == "- name: Run opencode"), None)
+    if start is None:
+        bad.append("%s: no 'Run opencode' step" % path)
+        continue
+    block = []
+    for l in lines[start + 1:]:
+        if re.match(r"\s*- name: ", l):
+            break
+        block.append(l)
+    pipe = next((n for n, l in enumerate(block) if "PIPESTATUS" in l), None)
+    if pipe is None:
+        bad.append("%s: Run opencode step captures no PIPESTATUS rc" % path)
+        continue
+    if not any(re.match(r"\s*set \+e\b", l) or re.match(r"\s*set \+o errexit\b", l) for l in block[:pipe]):
+        bad.append("%s: PIPESTATUS handler lacks 'set +e' (Actions bash -e aborts first failure)" % path)
+if bad:
+    for b in bad:
+        print("FAIL " + b)
+    sys.exit(1)
+print("OK   Run-opencode cascades disable errexit before capturing PIPESTATUS")
+PY
+
 if [ "$FAIL" -ne 0 ]; then
   echo "WORKFLOW VALIDATION FAILED - do not push"
   exit 1

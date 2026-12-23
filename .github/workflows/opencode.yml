@@ -131,6 +131,8 @@ jobs:
           OPENCODE_CONFIG_CONTENT: '{"agents":{"title":{"model":"opencode/deepseek-v4.1-flash-free"}},"websearch":{"provider":"random"}}'
         run: |
           set -u
+          #cascade-errexit:actions-bash-is-e-pipefail-first-opencode-failure-would-abort-before-retry
+          set +e
           export PATH="$HOME/.opencode/bin:$PATH"
           mapfile -t CASCADE < <(bash tools/model-cascade.sh 2>/dev/null)
           if [ "${#CASCADE[@]}" -eq 0 ]; then

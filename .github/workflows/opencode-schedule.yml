@@ -111,6 +111,8 @@ jobs:
           REPO_FULL_ACCESS_TOKEN: ${{ secrets.REPO_FULL_ACCESS_TOKEN || secrets.FULL_REPO_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           set -u
+          #cascade-errexit:actions-bash-is-e-pipefail-first-opencode-failure-would-abort-before-retry
+          set +e
           export PATH="$HOME/.opencode/bin:$PATH"
           NOTES="$RUNNER_TEMP/cascade-notes.txt"
           mapfile -t CASCADE < <(bash tools/model-cascade.sh 2>"$NOTES")
