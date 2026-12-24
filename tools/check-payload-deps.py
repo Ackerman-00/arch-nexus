@@ -349,12 +349,19 @@ def main():
         (("org.freedesktop.Secret.", "org.freedesktop.secrets"), ("org.freedesktop.secrets", "org.freedesktop.Secret.Service"), "org.freedesktop.secrets credential service"),
         (("org.kde.StatusNotifierItem",), ("org.kde.StatusNotifierItem",), "StatusNotifier tray host"),
         (("org.freedesktop.GeoClue2",), ("org.freedesktop.GeoClue2",), "geoclue geolocation service"),
-        (("org.freedesktop.UPower",), ("org.freedesktop.UPower",), "upower battery/power-profile service"),
         (("org.freedesktop.RealtimeKit1",), ("org.freedesktop.RealtimeKit1",), "rtkit real-time scheduling service"),
     ):
         if any(t in s for s in services for t in ref_tokens) and not any(t in optdep_text for t in opt_tokens):
             print("FAIL %s: payload references %s but optdepends declares no %s" % (build, "/".join(ref_tokens), label))
             bad = 1
+    #upower-split:PowerProfiles-is-a-distinct-bus-service-from-battery-UPower
+    battery_tokens = [s.replace("org.freedesktop.UPower.PowerProfiles", "") for s in services]
+    if any("org.freedesktop.UPower" in s for s in battery_tokens) and "upower" not in opt_names:
+        print("FAIL %s: payload references org.freedesktop.UPower battery service but optdepends declares no upower service" % build)
+        bad = 1
+    if any("org.freedesktop.UPower.PowerProfiles" in s for s in services) and "power-profiles-daemon" not in opt_names:
+        print("FAIL %s: payload references org.freedesktop.UPower.PowerProfiles but optdepends declares no power-profiles-daemon service" % build)
+        bad = 1
     if bad:
         return 1
     if data_only:
