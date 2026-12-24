@@ -13,17 +13,17 @@ mimo-v2.6-flash-free
 hy4-flash-free
 
 # tier 2 - scored, lower index or single-source
-# no independent coding score (live catalog 2026-12-23) - source: https://opencode.ai/inference/v1/models
+# no independent coding score (live catalog 2026-12-24) - source: https://opencode.ai/inference/v1/models
 nemotron-3.5-super-vl-free
-# successor id for the retired flint-40b-free; 262K ctx, no re-confirmed independent score (live catalog 2026-12-23) - source: https://opencode.ai/inference/v1/models
+# successor id for the retired flint-40b-free; 262K ctx, no re-confirmed independent score (live catalog 2026-12-24) - source: https://opencode.ai/inference/v1/models
 flint-v1.1-free
-# stealth id, 200K ctx, slowest median of the free roster - last resort for long edits (live catalog 2026-12-23) - source: https://opencode.ai/inference/v1/models
+# stealth id, 200K ctx, slowest median of the free roster - last resort for long edits (live catalog 2026-12-24) - source: https://opencode.ai/inference/v1/models
 big-pickle
 
-# tier 3 - no independent coding score (live catalog re-verified 2026-12-23)
-# no independent coding score (live catalog 2026-12-23) - source: https://opencode.ai/inference/v1/models
+# tier 3 - no independent coding score (live catalog re-verified 2026-12-24)
+# no independent coding score (live catalog 2026-12-24) - source: https://opencode.ai/inference/v1/models
 nemotron-3.5-lightning-free
-# no independent coding score (live catalog 2026-12-23) - source: https://opencode.ai/inference/v1/models
+# no independent coding score (live catalog 2026-12-24) - source: https://opencode.ai/inference/v1/models
 iceman-free
 
 # vetoed by owner: glm-5.3-flash-free, jev-1.13-free (see EXCLUDE in tools/model-cascade.sh)
