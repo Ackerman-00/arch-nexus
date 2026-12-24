@@ -97,6 +97,61 @@ def desktop_scheme_claims(payloads):
     return claims
 
 
+def desktop_launcher_issues(payloads, root):
+    issues = []
+    for payload in payloads:
+        bins = set()
+        icons = set()
+        for dp, _, fs in os.walk(payload):
+            norm = "/" + dp.replace(os.sep, "/").strip("/") + "/"
+            for f in fs:
+                if norm.endswith("/usr/bin/"):
+                    bins.add(f)
+                if "/usr/share/icons/" in norm:
+                    icons.add(os.path.splitext(f)[0])
+                if norm.endswith("/usr/share/pixmaps/"):
+                    icons.add(os.path.splitext(f)[0])
+        for dp, _, fs in os.walk(payload):
+            for f in fs:
+                if not f.endswith(".desktop"):
+                    continue
+                path = os.path.join(dp, f)
+                try:
+                    text = open(path, errors="replace").read()
+                except OSError:
+                    continue
+                for key in ("Exec", "Icon"):
+                    m = re.search(r"^%s=(.*)$" % key, text, re.M)
+                    if not m:
+                        continue
+                    value = m.group(1).strip()
+                    if key == "Exec":
+                        words = value.split()
+                        if words and words[0] == "env":
+                            words = [w for w in words[1:] if "=" not in w]
+                        exe = words[0] if words else ""
+                        exe = exe.strip("'\"")
+                        if not exe:
+                            continue
+                        if exe.startswith("/"):
+                            exists = os.path.isfile(os.path.join(root, exe.lstrip("/")))
+                        else:
+                            exists = exe in bins
+                        if not exists:
+                            issues.append("%s Exec=%s is not installed in the package payload" % (f, value))
+                    else:
+                        icon = value.strip("'\"")
+                        if not icon:
+                            continue
+                        if icon.startswith("/"):
+                            exists = os.path.isfile(os.path.join(root, icon.lstrip("/")))
+                        else:
+                            exists = icon in icons or os.path.splitext(icon)[0] in icons
+                        if not exists:
+                            issues.append("%s Icon=%s does not resolve to an installed icon" % (f, value))
+    return issues
+
+
 def scheme_evidence(payloads, schemes):
     found = set()
     pats = {s: (s + "://").encode() for s in schemes}
@@ -240,6 +295,10 @@ def main():
     if self_updaters:
         print("FAIL %s: payload ships Electron self-updater metadata (%s) - strip it in package(), updates come through pacman/AUR"
               % (build, ", ".join(os.path.basename(p) for p in self_updaters)))
+        bad = 1
+    #desktop-launcher:Exec-and-Icon-must-resolve-inside-the-package
+    for issue in desktop_launcher_issues(payloads, os.path.dirname(payloads[0])):
+        print("FAIL %s: %s" % (build, issue))
         bad = 1
     #scheme-claim:desktop-MimeType-handler-must-have-payload-evidence
     claims = desktop_scheme_claims(payloads)
