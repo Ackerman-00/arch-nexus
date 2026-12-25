@@ -1,8 +1,8 @@
 # hermes-conduit-desktop
-# depends: Electron DT_NEEDED/by-name set from Conduit 1.2.5 amd64 deb, modelled on sibling Electron repacks + AUR 1.2.0 (not payload-verified: no-download packaging)
+# depends: DT_NEEDED union + by-name loads (libsecret-1.so.0, libnotify.so.4, libEGL.so.1, libGL.so.1, libfontconfig.so.1, xdg-open) + /etc/ssl/certs trust from Conduit 1.2.5 amd64 deb, resolved against core+extra 2026-12-25
 pkgname=hermes-conduit-desktop
 pkgver=1.2.5
-pkgrel=1
+pkgrel=2
 pkgdesc="Desktop client for Hermes Agent"
 arch=('x86_64')
 url="https://hermesconduit.app/desktop/"
@@ -22,7 +22,6 @@ depends=('alsa-lib'
          'libglvnd'
          'libnotify'
          'libsecret'
-         'libstdc++'
          'libx11'
          'libxcb'
          'libxcomposite'
@@ -31,14 +30,12 @@ depends=('alsa-lib'
          'libxfixes'
          'libxkbcommon'
          'libxrandr'
-         'libxss'
          'mesa'
          'nspr'
          'nss'
          'pango'
          'systemd-libs'
-         'xdg-utils'
-         'zlib')
+         'xdg-utils')
 conflicts=('hermes-conduit-desktop-bin')
 optdepends=('dunst: org.freedesktop.Notifications daemon for sessions without one'
             'gnome-keyring: org.freedesktop.secrets credential storage'
@@ -111,7 +108,8 @@ package() {
     cp -a "${appdir}/." "${pkgdir}/opt/${pkgname}/"
     rm -f "${pkgdir}/opt/${pkgname}/chrome-sandbox" \
           "${pkgdir}/opt/${pkgname}/resources/package-type" \
-          "${pkgdir}/opt/${pkgname}/resources/app-update.yml"
+          "${pkgdir}/opt/${pkgname}/resources/app-update.yml" \
+          "${pkgdir}/opt/${pkgname}/resources/apparmor-profile"
 
     install -dm755 "${pkgdir}/usr/bin"
     cat > "${pkgdir}/usr/bin/hermes-conduit-desktop" <<WRAPPER_EOF
