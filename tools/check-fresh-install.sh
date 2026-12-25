@@ -93,6 +93,14 @@ else
   ok "no stale /news/feed/ URL"
 fi
 
+#gcc-libs-split:Arch-news-2026-12-24-replaces-gcc-libs-with-libgcc-libstdc++-etc
+echo "== gcc-libs split =="
+if grep -HE "^[[:space:]]*'gcc-libs([<>=!].*)?'" packages/*/PKGBUILD; then
+  fail "gcc-libs is being removed with the next gcc release - depend on libgcc/libstdc++/etc instead"
+else
+  ok "no package depends on gcc-libs"
+fi
+
 echo "== bare custom license =="
 if grep -HE "^license=\(.*'custom'[,)]" packages/*/PKGBUILD; then
   fail "bare 'custom' license is not an SPDX id (use LicenseRef-*)"
