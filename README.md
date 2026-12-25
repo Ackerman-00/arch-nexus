@@ -15,6 +15,11 @@ packages/
                        Hatter rounded-square icon theme (GPL-3.0-or-later),
                        built with build.sh from the upstream source tarball
                        (base + colour + Yaru variants); AUR: hatter-icon-theme-bin
+  hermes-conduit-desktop/
+                       Conduit desktop client for Hermes Agent (MIT,
+                       Electron), repacked from the upstream amd64 deb
+                       under /opt with a hermes-conduit-desktop launcher;
+                       AUR: hermes-conduit-desktop
   nimbra-bin/          Nimbra mail client (GPL-3.0-or-later), repacked from
                        the upstream amd64 deb; AUR: nimbra-bin
   openchamber-desktop-bin/
