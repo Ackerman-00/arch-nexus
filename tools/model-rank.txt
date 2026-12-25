@@ -3,13 +3,13 @@
 # live catalog + independent scores; benchmark re-read 2026-12-25 puts deepseek-v4.1-flash-free (1214) first
 
 # tier 1 - independently scored leaders
-# benchleader 2026-12-25: best open-weights on the free roster, Coding 70.4 / Index 64.7 / speed 210 tok/s - source: https://www.benchleader.com/leaderboards/best/coding
+# benchleader 2026-12-25: best open-weights on the free roster, Coding 70.3 / Index 64.6 / speed 209 tok/s - source: https://www.benchleader.com/leaderboards/best/coding
 deepseek-v4.1-flash-free
 # benchleader 2026-12-25: Coding 68.8 / Index 62.1 / speed 286 tok/s, second of the free roster - source: https://www.benchleader.com/leaderboards/best/coding
 muse-ember-1.1-free
 # benchleader 2026-12-25: Coding 62.1 / Index 59.0 / speed 39 tok/s; slow speed keeps it third - source: https://www.benchleader.com/leaderboards/best/coding
 mimo-v2.6-flash-free
-# benchleader 2026-12-25: Hy4 Preview Coding 67.0 / Index 62.0 (catalog serves Hy4.1 flash) - source: https://www.benchleader.com/leaderboards/best/coding
+# benchleader 2026-12-25: Hy4 Preview Coding 67.0 / Index 62.1 (catalog serves Hy4.1 flash) - source: https://www.benchleader.com/leaderboards/best/coding
 hy4-flash-free
 
 # tier 2 - scored, lower index or single-source
@@ -28,4 +28,4 @@ iceman-free
 
 # vetoed by owner: glm-5.3-flash-free, jev-1.13-free (see EXCLUDE in tools/model-cascade.sh)
 # retired from the live catalog (cascade script): subq-savant-1.4-free (2026-12-24), inkling-2-small-free, crouton-alpha-free, flint-40b-free, beam-free, seaglass-alpha-free (2026-12-13)
-# leader re-read 2026-12-25: BenchLeader best open-weights DeepSeek V4.1 Flash 1214 (Coding 70.4, Index 64.7) beats Muse Ember 1.1 (68.8/62.1), MiMo-V2.6-Flash (62.1/59.0) and Hy4 Preview (67.0/62.0); free LLM Arena WebDev 2026-12-22 also puts DeepSeek V4.1 Flash Max first (1710); live catalog serves the 9 ranked ids above plus vetoed jev-1.13-free, no unranked free id
+# leader re-read 2026-12-25: BenchLeader best open-weights DeepSeek V4.1 Flash 1214 (Coding 70.3, Index 64.6) beats Muse Ember 1.1 (68.8/62.1), MiMo-V2.6-Flash (62.1/59.0) and Hy4 Preview (67.0/62.1); free LLM Arena WebDev 2026-12-22 also puts DeepSeek V4.1 Flash Max first (1710); live catalog serves the 9 ranked ids above plus vetoed jev-1.13-free, no unranked free id
