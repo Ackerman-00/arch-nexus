@@ -266,6 +266,7 @@ def main():
     services = set()
     runtime_clients = set()
     self_updaters = []
+    stale_apparmor = []
     sandbox_helpers = set()
     enchant_payload = False
     bundled_dicts = False
@@ -280,6 +281,8 @@ def main():
             for f in fs:
                 if f in ("app-update.yml", "package-type"):
                     self_updaters.append(os.path.join(dp, f))
+                if f == "apparmor-profile":
+                    stale_apparmor.append(os.path.join(dp, f))
                 if f.endswith((".dic", ".aff")):
                     bundled_dicts = True
                 if f.startswith("libenchant-2.so") or f == "enchant_hunspell.so":
@@ -295,6 +298,11 @@ def main():
     if self_updaters:
         print("FAIL %s: payload ships Electron self-updater metadata (%s) - strip it in package(), updates come through pacman/AUR"
               % (build, ", ".join(os.path.basename(p) for p in self_updaters)))
+        bad = 1
+    #apparmor-profile:electron-builder-helper-targets-upstream-install-path
+    if stale_apparmor:
+        print("FAIL %s: payload ships electron-builder apparmor-profile (%s) targeting the upstream install path - strip it in package()"
+              % (build, ", ".join(os.path.basename(p) for p in stale_apparmor)))
         bad = 1
     #desktop-launcher:Exec-and-Icon-must-resolve-inside-the-package
     for issue in desktop_launcher_issues(payloads, os.path.dirname(payloads[0])):
