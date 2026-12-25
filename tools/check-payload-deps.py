@@ -10,7 +10,7 @@ SONAME = r"(lib[A-Za-z0-9+~_]*(-[A-Za-z0-9+~_.]+)*|ld-[A-Za-z0-9_.+~-]*)\.so(\.[
 SONAME_RE = re.compile(SONAME)
 SERVICE = r"org\.[a-zA-Z0-9_.]+"
 SERVICE_RE = re.compile(SERVICE)
-RUNTIME_CLIENT = r"libpulse\.so\.0|libpipewire-0\.3\.so\.0|appendSwitch\([\"']enable-speech-dispatcher[\"']\)"
+RUNTIME_CLIENT = r"libpulse\.so\.0|libpipewire-0\.3\.so\.0|appendSwitch\([\"']enable-speech-dispatcher[\"']\)|window\.speechSynthesis|[\"']speechSynthesis[\"']\s+in\s+window"
 
 
 def payload_tokens(path, pattern):
@@ -387,8 +387,9 @@ def main():
         print("FAIL %s: payload references libpulse/libpipewire audio clients but optdepends declares no audio server service (pipewire/pulseaudio)"
               % build)
         bad = 1
-    if any("enable-speech-dispatcher" in token for token in runtime_clients) and "speech-dispatcher" not in opt_names:
-        print("FAIL %s: payload enables speech-dispatcher but optdepends lacks speech-dispatcher" % build)
+    #tts-service:speechSynthesis-app-needs-speech-dispatcher
+    if any("speech-dispatcher" in token or "speechSynthesis" in token for token in runtime_clients) and "speech-dispatcher" not in opt_names:
+        print("FAIL %s: payload uses speechSynthesis/TTS but optdepends lacks speech-dispatcher" % build)
         bad = 1
     if any("org.freedesktop.NetworkManager" in token for token in services) and "networkmanager" not in opt_names:
         print("FAIL %s: payload references org.freedesktop.NetworkManager but optdepends declares no networkmanager service" % build)
