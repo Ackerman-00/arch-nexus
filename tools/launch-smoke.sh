@@ -57,7 +57,7 @@ for pkg in "${PKGS[@]}"; do
       dbus-run-session -- sh -c "dbus-monitor --session >/tmp/dbus.log 2>&1 & exec \"\$1\"" _ "$exe" \
       > /tmp/launch.log 2>&1 || rc=$?
     #dbus-observe:runtime-proof-of-portal/tray/notification calls; absence is not proof a feature is broken
-    names=$(grep -oE "org\.(a11y\.[A-Za-z]+|kde\.StatusNotifier[A-Za-z]*|freedesktop\.(portal[A-Za-z.]*|Notifications|Secret[A-Za-z.]*|UPower[A-Za-z.]*|NetworkManager[A-Za-z.]*|GeoClue2[A-Za-z.]*|RealtimeKit1|PackageKit[A-Za-z.]*))" /tmp/dbus.log 2>/dev/null | sort -u | paste -sd, - || true)
+    names=$(grep -oE "org\.(a11y\.[A-Za-z]+|kde\.StatusNotifier[A-Za-z]*|freedesktop\.(portal[A-Za-z.]*|Notifications|Secret[A-Za-z.]*|secrets|login1[A-Za-z.]*|UPower[A-Za-z.]*|NetworkManager[A-Za-z.]*|GeoClue2[A-Za-z.]*|RealtimeKit1|PackageKit[A-Za-z.]*))" /tmp/dbus.log 2>/dev/null | sort -u | paste -sd, - || true)
     echo "DBUS $pkg observed=${names:-none}"
     if grep -qiE "setuid_sandbox_host|missing shared library|cannot open shared object|Segmentation fault" /tmp/launch.log; then
       echo "LAUNCH $pkg FAIL fatal markers in launch log:"
