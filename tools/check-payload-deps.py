@@ -412,7 +412,6 @@ def main():
         bad = 1
     #service-reverse:payload-service-references-need-a-declared-provider
     for ref_tokens, opt_tokens, label in (
-        (("org.freedesktop.portal.",), ("org.freedesktop.portal.",), "xdg-desktop-portal portal service"),
         (("org.freedesktop.Notifications",), ("org.freedesktop.Notifications",), "notification daemon service"),
         (("org.freedesktop.Secret.", "org.freedesktop.secrets"), ("org.freedesktop.secrets", "org.freedesktop.Secret.Service"), "org.freedesktop.secrets credential service"),
         (("org.kde.StatusNotifierItem",), ("org.kde.StatusNotifierItem",), "StatusNotifier tray host"),
@@ -422,6 +421,10 @@ def main():
         if any(t in s for s in services for t in ref_tokens) and not any(t in optdep_text for t in opt_tokens):
             print("FAIL %s: payload references %s but optdepends declares no %s" % (build, "/".join(ref_tokens), label))
             bad = 1
+    #portal-frontend:payload-portal-calls-need-the-portal-service-package
+    if any("org.freedesktop.portal." in s for s in services) and "xdg-desktop-portal" not in (dep_names | opt_names):
+        print("FAIL %s: payload references org.freedesktop.portal.* but neither depends nor optdepends declares xdg-desktop-portal" % build)
+        bad = 1
     #upower-split:PowerProfiles-is-a-distinct-bus-service-from-battery-UPower
     battery_tokens = [s.replace("org.freedesktop.UPower.PowerProfiles", "") for s in services]
     if any("org.freedesktop.UPower" in s for s in battery_tokens) and "upower" not in opt_names:
