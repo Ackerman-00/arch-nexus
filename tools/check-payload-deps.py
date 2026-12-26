@@ -425,6 +425,14 @@ def main():
     if any("org.freedesktop.portal." in s for s in services) and "xdg-desktop-portal" not in (dep_names | opt_names):
         print("FAIL %s: payload references org.freedesktop.portal.* but neither depends nor optdepends declares xdg-desktop-portal" % build)
         bad = 1
+    #globalshortcuts-backend:wlr-backend-lacks-GlobalShortcuts-needs-hyprland
+    if any("org.freedesktop.portal.GlobalShortcuts" in s for s in services) and "xdg-desktop-portal-hyprland" not in opt_names:
+        print("FAIL %s: payload references org.freedesktop.portal.GlobalShortcuts but optdepends declares no xdg-desktop-portal-hyprland backend" % build)
+        bad = 1
+    #powerprofile-backend:portal-PowerProfileMonitor-reads-power-profiles-daemon
+    if any("org.freedesktop.portal.PowerProfileMonitor" in s for s in services) and "power-profiles-daemon" not in opt_names:
+        print("FAIL %s: payload references org.freedesktop.portal.PowerProfileMonitor but optdepends declares no power-profiles-daemon service" % build)
+        bad = 1
     #upower-split:PowerProfiles-is-a-distinct-bus-service-from-battery-UPower
     battery_tokens = [s.replace("org.freedesktop.UPower.PowerProfiles", "") for s in services]
     if any("org.freedesktop.UPower" in s for s in battery_tokens) and "upower" not in opt_names:
