@@ -430,6 +430,15 @@ def main():
     if any("org.freedesktop.UPower.PowerProfiles" in s for s in services) and "power-profiles-daemon" not in opt_names:
         print("FAIL %s: payload references org.freedesktop.UPower.PowerProfiles but optdepends declares no power-profiles-daemon service" % build)
         bad = 1
+    #portal-backends:portal-frontend-needs-its-service-backend-package
+    for iface, service, label in (
+        ("org.freedesktop.portal.Location", "geoclue", "geoclue Location portal backend"),
+        ("org.freedesktop.portal.Realtime", "rtkit", "rtkit Realtime portal backend"),
+        ("org.freedesktop.portal.GameMode", "gamemode", "gamemode GameMode portal backend"),
+    ):
+        if any(iface in s for s in services) and service not in opt_names:
+            print("FAIL %s: payload references %s but optdepends declares no %s" % (build, iface, label))
+            bad = 1
     if bad:
         return 1
     if data_only:
