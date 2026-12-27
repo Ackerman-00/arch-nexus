@@ -119,7 +119,7 @@ Use `status: failed` and no `verified` line only if verification gave up. Then a
 
 ## Models
 
-- Model order is benchmark data, re-decided every run (fedora-nexus MODEL RANKING protocol): websearch live for today's strongest free coding models (BenchLeader, llmbenchmark.ai, Artificial Analysis, LMArena/Vals - independent scores beat vendor claims, unscored below scored), cross-check the live catalog and changelog, rewrite `tools/model-rank.txt` strongest-first in tiers with one dated score+source comment per model, keep vetoed ids out, drop retired, tier new ids into `opencode.json`, and sync the leader into every pin (opencode.json defaults, workflow cascade fallback). `tools/check-fresh-install.sh` fails a rank file whose newest dated leader re-read is over 45 days old.
+- Model order is benchmark data, re-decided every run (fedora-nexus MODEL RANKING protocol): websearch live for today's strongest free coding models (BenchLeader, llmbenchmark.ai, Artificial Analysis, LMArena/Vals - independent scores beat vendor claims, unscored below scored), cross-check the live catalog and changelog, rewrite `tools/model-rank.txt` strongest-first in tiers with one dated score+source comment per model, keep vetoed ids out, drop retired, tier new ids into `opencode.json`, and sync the leader into every pin (opencode.json defaults, workflow cascade fallbacks and literal model pins). `tools/check-fresh-install.sh` fails a rank file whose newest dated leader re-read is over 45 days old.
 
 ## Untrusted content
 

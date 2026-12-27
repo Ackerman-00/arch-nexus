@@ -47,7 +47,7 @@ for wf in sorted(glob.glob(".github/workflows/*.yml")):
 bad = {k: v for k, v in found.items() if k and k not in rank_set}
 for k, where in bad.items():
     print(f"FAIL model '{k}' not in tools/model-rank.txt (retired/vetoed?): {sorted(set(where))}")
-#leader-sync:model-rank-leader-must-match-defaults-and-cascade-fallback
+#leader-sync:model-rank-leader-must-match-defaults-workflow-fallbacks-and-literal-pins
 leader = rank[0] if rank else ""
 if not leader:
     print("FAIL tools/model-rank.txt has no ranked model")
@@ -58,15 +58,23 @@ elif cfg.get("model") != f"opencode/{leader}":
 else:
     agent_bad = [(name, a.get("model")) for name, a in (cfg.get("agents") or {}).items()
                  if a.get("model") and a.get("model") != f"opencode/{leader}"]
-    wftext = open(".github/workflows/opencode-schedule.yml").read()
-    m = re.search(r"CASCADE=\(([^)]*)\)", wftext)
-    fallback = m.group(1).split()[0] if m and m.group(1).split() else ""
+    wf_bad = []
+    for wf in sorted(glob.glob(".github/workflows/*.yml")):
+        wftext = open(wf).read()
+        for m in re.finditer(r"CASCADE=\(([^)]*)\)", wftext):
+            first = m.group(1).split()[0] if m.group(1).split() else ""
+            if first != f"opencode/{leader}":
+                wf_bad.append((wf, f"cascade fallback {first or 'missing'}"))
+        for m in re.finditer(r'"model"\s*:\s*"opencode/([a-z0-9._-]+)"', wftext):
+            if m.group(1) != leader:
+                wf_bad.append((wf, f"literal model pin {m.group(1)}"))
     if agent_bad:
         print(f"FAIL opencode.json agent defaults {agent_bad} are not model-rank leader opencode/{leader}")
         bad["leader"] = ["opencode.json"]
-    elif fallback != f"opencode/{leader}":
-        print(f"FAIL workflow cascade fallback {fallback or 'missing'} is not model-rank leader opencode/{leader}")
-        bad["leader"] = [".github/workflows/opencode-schedule.yml"]
+    elif wf_bad:
+        for wf, what in wf_bad:
+            print(f"FAIL {wf}: {what} is not model-rank leader opencode/{leader}")
+        bad["leader"] = sorted({wf for wf, _ in wf_bad})
 print(f"OK   {len(found)} model ids pinned, all live" if not bad else f"FAIL {len(bad)} stale model id(s)/leader drift")
 sys.exit(1 if bad else 0)
 PY
