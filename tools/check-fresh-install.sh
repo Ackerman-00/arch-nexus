@@ -93,6 +93,17 @@ else
   ok "no stale /news/feed/ URL"
 fi
 
+#prebuilt-debug:prebuilt payloads contain no debug info; strip/debug left on emits gdb-add-index noise and builds an unusable debug package
+echo "== prebuilt payload strip/debug options =="
+prebuilt_bad=0
+for p in packages/*/PKGBUILD; do
+  if grep -qE '^source=.*\.(deb|AppImage)|squashfs-root|/opt/' "$p" && ! grep -qx "options=('!strip' '!debug')" "$p"; then
+    fail "$p repacks a prebuilt payload without options=('!strip' '!debug')"
+    prebuilt_bad=1
+  fi
+done
+[ "$prebuilt_bad" -eq 0 ] && ok "prebuilt payloads set options=('!strip' '!debug')"
+
 #gcc-libs-split:Arch-news-2026-12-24-replaces-gcc-libs-with-libgcc-libstdc++-etc
 echo "== gcc-libs split =="
 if grep -HE "^[[:space:]]*'gcc-libs([<>=!].*)?'" packages/*/PKGBUILD; then
