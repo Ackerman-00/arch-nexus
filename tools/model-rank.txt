@@ -1,16 +1,16 @@
 # free-model cascade ranking - strongest first, in tiers
 # authority: opencode curated list > live catalog > published independent scores > vendor claims
-# live catalog + independent scores; benchmark re-read 2026-12-26 puts deepseek-v4.1-flash-free (1214) first
+# live catalog + independent scores; benchmark re-read 2026-12-27 puts deepseek-v4.1-flash-free (1214) first on the free roster
 
 # tier 1 - independently scored leaders
-# benchleader 2026-12-26: best open-weights on the free roster, Coding 70.4 / Index 64.6 / speed 213 tok/s - source: https://www.benchleader.com/leaderboards/best/coding
+# benchleader 2026-12-27: best on the free roster (open-weights #3 behind paid Kimi K3.1 Pro/K3), Coding 70.2 / Index 64.6 / speed 213 tok/s - source: https://www.benchleader.com/leaderboards/best/coding
 deepseek-v4.1-flash-free
-# benchleader 2026-12-26: Coding 68.8 / Index 62.1 / speed 281 tok/s, second of the free roster - source: https://www.benchleader.com/leaderboards/best/coding
+# benchleader 2026-12-27: Coding 68.7 / Index 61.9 / speed 281 tok/s, second on the free roster - source: https://www.benchleader.com/leaderboards/best/coding
 muse-ember-1.1-free
-# benchleader 2026-12-26: Coding 62.1 / Index 59.0 / speed 38 tok/s; slow speed keeps it third - source: https://www.benchleader.com/leaderboards/best/coding
-mimo-v2.6-flash-free
-# benchleader 2026-12-26: Hy4 Preview Coding 67.0 / Index 62.1 (catalog serves Hy4.1 flash) - source: https://www.benchleader.com/leaderboards/best/coding
+# benchleader 2026-12-27: Hy4 Preview Coding 66.9 / Index 61.7 (catalog serves Hy4 Flash) - source: https://www.benchleader.com/leaderboards/best/coding
 hy4-flash-free
+# benchleader 2026-12-26: Coding 62.1 / Index 59.0 / speed 38 tok/s; not in the 2026-12-27 top 40, slow speed keeps it fourth - source: https://www.benchleader.com/leaderboards/best/coding
+mimo-v2.6-flash-free
 
 # tier 2 - scored, lower index or single-source
 # no independent coding score (live catalog 2026-12-26) - source: https://opencode.ai/inference/v1/models
@@ -28,4 +28,4 @@ iceman-free
 
 # vetoed by owner: glm-5.3-flash-free, jev-1.13-free (see EXCLUDE in tools/model-cascade.sh)
 # retired from the live catalog (cascade script): subq-savant-1.4-free (2026-12-24), inkling-2-small-free, crouton-alpha-free, flint-40b-free, beam-free, seaglass-alpha-free (2026-12-13)
-# leader re-read 2026-12-26: BenchLeader best open-weights DeepSeek V4.1 Flash 1214 (Coding 70.4, Index 64.6) beats Muse Ember 1.1 (68.8/62.1), MiMo-V2.6-Flash (62.1/59.0) and Hy4 Preview (67.0/62.1); free LLM Arena WebDev 2026-12-22 also puts DeepSeek V4.1 Flash Max first (1710); live catalog serves the 9 ranked ids above plus vetoed jev-1.13-free, no unranked free id
+# leader re-read 2026-12-27: on the free roster DeepSeek V4.1 Flash 1214 (Coding 70.2, Index 64.6) still beats Muse Ember 1.1 (68.7/61.9), Hy4 Preview (66.9/61.7) and MiMo-V2.6-Flash (prior 62.1/59.0); paid open-weights leaders Kimi K3.1 Pro (Index 66.8) and Kimi K3 are not in the free catalog, and AA Coding Agent Index 2026-12-17 ties DeepSeek 1214 with Kimi K3.1 Pro at 49; live catalog serves the 9 ranked ids above plus vetoed jev-1.13-free, no added/retired free id
