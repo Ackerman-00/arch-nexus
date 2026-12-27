@@ -2,7 +2,7 @@
 # depends: DT_NEEDED union of installed ELFs (main binary + bundled usr/lib/nimbra WPE runtime, RUNPATH $ORIGIN/../lib/nimbra) minus bundled sonames, plus by-name libEGL/libwayland-client/libwayland-egl and /usr/bin/bwrap + /usr/bin/xdg-dbus-proxy sandbox helpers, from nimbra 0.1.87 deb, resolved against core+extra 2026-12-26; license from payload copyright/metainfo (GPL-3.0-or-later)
 pkgname=nimbra-bin
 pkgver=0.1.87
-pkgrel=1
+pkgrel=2
 pkgdesc="A calm, fast email client"
 arch=('x86_64')
 url="https://nimbra.me"
@@ -55,6 +55,7 @@ optdepends=('geoclue: org.freedesktop.GeoClue2 geolocation service for WebKit lo
             'dunst: org.freedesktop.Notifications mail alerts'
             'networkmanager: network state change notifications'
             'hunspell-en_us: English (US) dictionary for the WebKit enchant hunspell spellchecker')
+options=('!strip' '!debug')
 makedepends=('xz'
              'zstd')
 source=("nimbra_${pkgver}_amd64.deb::https://github.com/nimbra-mail/desktop/releases/download/v${pkgver}/nimbra_${pkgver}_amd64.deb")
