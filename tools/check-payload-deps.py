@@ -39,6 +39,10 @@ def payload_stems(path):
     return stems
 
 
+def payload_sonames(path):
+    return {token for token in payload_tokens(path, SONAME) if SONAME_RE.fullmatch(token)}
+
+
 def payload_services(path):
     services = set()
     for token in payload_tokens(path, SERVICE):
@@ -79,6 +83,28 @@ def package_stems(pkg):
             stems.add(base.split(".so")[0])
     _PACKAGE_STEMS[pkg] = stems
     return stems
+
+
+_PACKAGE_SONAMES = {}
+
+
+def package_sonames(pkg):
+    if pkg in _PACKAGE_SONAMES:
+        return _PACKAGE_SONAMES[pkg]
+    try:
+        out = subprocess.run(["pacman", "-Ql", pkg], capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        _PACKAGE_SONAMES[pkg] = None
+        return None
+    sonames = set()
+    for line in out.splitlines():
+        if " " not in line:
+            continue
+        base = os.path.basename(line.split(None, 1)[1])
+        if ".so" in base:
+            sonames.add(base)
+    _PACKAGE_SONAMES[pkg] = sonames
+    return sonames
 
 
 def desktop_scheme_claims(payloads):
@@ -186,7 +212,7 @@ def payload_elf_needed(payloads):
                     continue
                 base = os.path.basename(p)
                 if ".so" in base:
-                    bundled.add(base.split(".so")[0])
+                    bundled.add(base)
                 try:
                     out = subprocess.run(["readelf", "-dW", p], capture_output=True, text=True, check=True).stdout
                 except FileNotFoundError:
@@ -197,7 +223,7 @@ def payload_elf_needed(payloads):
                     needed.add(m.group(1))
                 m = re.search(r"\(SONAME\)\s+Library soname: \[([^\]]+)\]", out)
                 if m and ".so" in m.group(1):
-                    bundled.add(m.group(1).split(".so")[0])
+                    bundled.add(m.group(1))
     return needed, bundled
 
 
@@ -263,6 +289,7 @@ def main():
     optdep_text = optdep_block or ""
     optdeps = re.findall(r"'([^']+)'", optdep_block) if optdep_block else []
     stems = set()
+    soname_refs = set()
     services = set()
     runtime_clients = set()
     self_updaters = []
@@ -272,6 +299,7 @@ def main():
     bundled_dicts = False
     for payload in payloads:
         stems |= payload_stems(payload)
+        soname_refs |= payload_sonames(payload)
         services |= payload_services(payload)
         runtime_clients |= payload_tokens(payload, RUNTIME_CLIENT)
         sandbox_helpers |= payload_tokens(payload, r"/usr/bin/(?:bwrap|xdg-dbus-proxy)")
@@ -332,10 +360,12 @@ def main():
             continue
         m = re.match(r"^(.+)-[0-9]+$", name)
         if m:
-            base_ships = package_stems(m.group(1))
-            if base_ships and base_ships & stems:
-                print("FAIL %s: the payload also references %s shipped by %s - depend on the base package"
-                      % (name, ", ".join(sorted(base_ships & stems)[:2]), m.group(1)))
+            pkg_sonames = package_sonames(name) or set()
+            base_sonames = package_sonames(m.group(1)) or set()
+            base_only = sorted((base_sonames - pkg_sonames) & soname_refs)
+            if base_only:
+                print("FAIL %s: payload references %s shipped by %s but not by %s - depend on the base package"
+                      % (build, ", ".join(base_only[:2]), m.group(1), name))
                 bad = 1
     if optdeps:
         for dep in optdeps:
@@ -364,21 +394,20 @@ def main():
 
     if not data_only:
         try:
-            needed, bundled_stems = payload_elf_needed(payloads)
+            needed, bundled_sonames = payload_elf_needed(payloads)
         except RuntimeError as exc:
             print("FAIL %s: cannot inspect payload DT_NEEDED: %s" % (build, exc))
             return 1
         closure = dependency_closure(dep_names | {"glibc"}, installed_dep_map())
-        closure_stems = set()
+        closure_sonames = set()
         for name in sorted(closure):
-            stems_pkg = package_stems(name)
-            if stems_pkg:
-                closure_stems |= stems_pkg
+            ships = package_sonames(name)
+            if ships:
+                closure_sonames |= ships
         for soname in sorted(needed):
-            stem = soname.split(".so")[0]
-            if stem in bundled_stems:
+            if soname in bundled_sonames:
                 continue
-            if stem not in closure_stems:
+            if soname not in closure_sonames:
                 print("FAIL %s: payload DT_NEEDED %s is neither bundled nor shipped by the depends closure - add its provider to depends"
                       % (build, soname))
                 bad = 1
