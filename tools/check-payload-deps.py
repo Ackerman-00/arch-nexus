@@ -11,6 +11,7 @@ SONAME_RE = re.compile(SONAME)
 SERVICE = r"org\.[a-zA-Z0-9_.]+"
 SERVICE_RE = re.compile(SERVICE)
 RUNTIME_CLIENT = r"libpulse\.so\.0|libpipewire-0\.3\.so\.0|appendSwitch\([\"']enable-speech-dispatcher[\"']\)|window\.speechSynthesis|[\"']speechSynthesis[\"']\s+in\s+window"
+TRUST_STORE = r"/etc/ssl/(?:cert\.pem|certs(?![A-Za-z0-9_]))"
 
 
 def payload_tokens(path, pattern):
@@ -295,6 +296,7 @@ def main():
     self_updaters = []
     stale_apparmor = []
     sandbox_helpers = set()
+    trust_refs = set()
     enchant_payload = False
     bundled_dicts = False
     for payload in payloads:
@@ -303,6 +305,7 @@ def main():
         services |= payload_services(payload)
         runtime_clients |= payload_tokens(payload, RUNTIME_CLIENT)
         sandbox_helpers |= payload_tokens(payload, r"/usr/bin/(?:bwrap|xdg-dbus-proxy)")
+        trust_refs |= payload_tokens(payload, TRUST_STORE)
         if "/usr/share/hunspell" in payload_tokens(payload, r"/usr/share/hunspell"):
             enchant_payload = True
         for dp, _, fs in os.walk(payload):
@@ -388,6 +391,10 @@ def main():
                 print("FAIL %s: ships %s but the payload never references it - drop it or fix the evidence"
                       % (name, ", ".join(sorted(ships)[:4])))
                 bad = 1
+    if trust_refs and not any(re.split(r"[<>=:]", dep)[0].strip().startswith("ca-certificates") for dep in deps):
+        print("FAIL %s: payload reads the system TLS trust store (%s) but depends has no ca-certificates package"
+              % (build, ", ".join(sorted(trust_refs)[:3])))
+        bad = 1
     opt_names = {re.split(r"[<>=:]", dep)[0].strip() for dep in optdeps}
     dep_names = {re.split(r"[<>=:]", dep)[0].strip() for dep in deps}
     #soname-closure:every-DT_NEEDED-soname-must-be-bundled-or-supplied-by-depends-closure
