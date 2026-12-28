@@ -25,8 +25,12 @@
     "opencode": {
       "models": {
         "deepseek-v4.1-flash-free": {
-          "name": "DeepSeek V4.1 Flash Free",
-          "modelID": "deepseek-v4.1-flash-free"
+          "name": "DeepSeek V4.1 Flash 1214 Free",
+          "modelID": "deepseek-v4.1-flash-free",
+          "limit": {
+            "context": 200000,
+            "output": 32000
+          }
         },
         "mimo-v2.6-flash-free": {
           "name": "MiMo-V2.6-Flash Free",
@@ -38,7 +42,11 @@
         },
         "nemotron-3.5-super-vl-free": {
           "name": "Nemotron 3.5 Super VL Free",
-          "modelID": "nemotron-3.5-super-vl-free"
+          "modelID": "nemotron-3.5-super-vl-free",
+          "limit": {
+            "context": 1048576,
+            "output": 131072
+          }
         },
         "nemotron-3.5-lightning-free": {
           "name": "Nemotron 3.5 Lightning Free",
@@ -65,7 +73,7 @@
           }
         },
         "hy4-flash-free": {
-          "name": "Hy4 Flash Free",
+          "name": "Hy4.1 Flash Free",
           "modelID": "hy4-flash-free",
           "limit": {
             "context": 1048576,
@@ -77,7 +85,7 @@
           "modelID": "flint-v1.1-free",
           "limit": {
             "context": 262144,
-            "output": 32768
+            "output": 262144
           }
         },
         "muse-ember-1.1-free": {
@@ -85,7 +93,7 @@
           "modelID": "muse-ember-1.1-free",
           "limit": {
             "context": 1048576,
-            "output": 32768
+            "output": 270000
           }
         }
       }
