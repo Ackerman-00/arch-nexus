@@ -24,9 +24,13 @@ for pkg in "${PKGS[@]}"; do
     src_url=${source[0]##*::}
     work=$(mktemp -d)
     cd "$work"
-    curl -fsSL -o distfile "$src_url"
-    printf "%s  %s\n" "${sha256sums[0]}" distfile | sha256sum -c --status \
-      || { echo "FAIL $pkgname: distfile sha256 does not match PKGBUILD"; exit 1; }
+    for i in "${!source[@]}"; do
+      url=${source[$i]##*::}
+      if [ "$i" = 0 ]; then file=distfile; else file="source-$i"; fi
+      curl -fsSL -o "$file" "$url"
+      printf "%s  %s\n" "${sha256sums[$i]}" "$file" | sha256sum -c --status \
+        || { echo "FAIL $pkgname: $file sha256 does not match PKGBUILD"; exit 1; }
+    done
     internal=""
     magic=$(dd if=distfile bs=1 skip=8 count=2 2>/dev/null | od -An -tx1 | tr -d " \n")
     if [ "$magic" = "4149" ]; then
