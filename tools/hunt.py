@@ -124,7 +124,8 @@ for path in sorted(glob.glob("packages/*/PKGBUILD")):
 out = subprocess.run(["bash", "tools/model-cascade.sh"], capture_output=True, text=True, timeout=90)
 lines = out.stdout.strip().splitlines()
 notes = out.stderr.strip().replace("\n", "; ")
-hunt("models", bool(lines), f"leader={lines[0] if lines else 'none'} {notes}".strip())
+stale = any(marker in notes for marker in ("NEW FREE MODELS", "RETIRED FREE MODELS", "catalog unreachable"))
+hunt("models", bool(lines) and not stale, f"leader={lines[0] if lines else 'none'} {notes}".strip())
 
 # readme: every package is documented at the repo root
 readme = open("README.md").read() if glob.glob("README.md") else ""
