@@ -4,6 +4,7 @@
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
 
+mkdir -p /tmp/opencode
 curl -fsSL --max-time 60 --retry 3 --retry-delay 5 --retry-all-errors https://archlinux.org/feeds/news/ -o /tmp/opencode/arch-news.xml \
   || { echo "FAIL could not fetch https://archlinux.org/feeds/news/"; exit 1; }
 
