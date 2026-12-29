@@ -17,8 +17,19 @@ for path in (sys.argv[1:] or sorted(glob.glob("packages/*/PKGBUILD"))):
             bad = 1
     arrays = {}
     for kind in ("source", "sha256sums"):
-        for m in re.finditer(r"^%s(_[a-zA-Z0-9_]+)?=\((.*?)\)" % kind, text, re.M | re.S):
-            arrays.setdefault(m.group(1) or "", {})[kind] = m.group(2)
+        for m in re.finditer(r"^%s(_[a-zA-Z0-9_]+)?=\(" % kind, text, re.M):
+            depth = 0
+            end = None
+            for i in range(m.end() - 1, len(text)):
+                if text[i] == "(":
+                    depth += 1
+                elif text[i] == ")":
+                    depth -= 1
+                    if depth == 0:
+                        end = i
+                        break
+            if end is not None:
+                arrays.setdefault(m.group(1) or "", {})[kind] = text[m.end():end]
     for suffix, pair in sorted(arrays.items()):
         src = pair.get("source")
         sha = pair.get("sha256sums")

@@ -117,8 +117,18 @@ echo "== gcc-libs split and license ids =="
 python3 - <<'PY' || FAIL=1
 import glob, re, sys
 def array_entries(text, name):
-    m = re.search(r"^%s=\((.*?)\)" % name, text, re.M | re.S)
-    return re.findall(r"'([^']+)'", m.group(1)) if m else []
+    m = re.search(r"^%s=\(" % name, text, re.M)
+    if not m:
+        return []
+    depth = 0
+    for i in range(m.end() - 1, len(text)):
+        if text[i] == "(":
+            depth += 1
+        elif text[i] == ")":
+            depth -= 1
+            if depth == 0:
+                return re.findall(r"'([^']+)'", text[m.end():i])
+    return []
 bad = []
 for path in sorted(glob.glob("packages/*/PKGBUILD")):
     text = open(path).read()
