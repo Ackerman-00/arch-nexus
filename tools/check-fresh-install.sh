@@ -113,19 +113,27 @@ done
 [ "$prebuilt_bad" -eq 0 ] && ok "prebuilt payloads set options=('!strip' '!debug')"
 
 #gcc-libs-split:Arch-news-2026-12-24-replaces-gcc-libs-with-libgcc-libstdc++-etc
-echo "== gcc-libs split =="
-if grep -HE "^[[:space:]]*'gcc-libs([<>=!].*)?'" packages/*/PKGBUILD; then
-  fail "gcc-libs is being removed with the next gcc release - depend on libgcc/libstdc++/etc instead"
-else
-  ok "no package depends on gcc-libs"
-fi
-
-echo "== bare custom license =="
-if grep -HE "^license=\(.*'custom'[,)]" packages/*/PKGBUILD; then
-  fail "bare 'custom' license is not an SPDX id (use LicenseRef-*)"
-else
-  ok "license ids are SPDX (or LicenseRef-*)"
-fi
+echo "== gcc-libs split and license ids =="
+python3 - <<'PY' || FAIL=1
+import glob, re, sys
+def array_entries(text, name):
+    m = re.search(r"^%s=\((.*?)\)" % name, text, re.M | re.S)
+    return re.findall(r"'([^']+)'", m.group(1)) if m else []
+bad = []
+for path in sorted(glob.glob("packages/*/PKGBUILD")):
+    text = open(path).read()
+    for array in ("depends", "optdepends"):
+        for dep in array_entries(text, array):
+            if re.split(r"[<>=:]", dep)[0].strip() == "gcc-libs":
+                bad.append(f"FAIL {path}: {array} uses gcc-libs (removed with next gcc release; use libgcc/libstdc++/etc)")
+    if any(lic.strip() == "custom" for lic in array_entries(text, "license")):
+        bad.append(f"FAIL {path}: bare 'custom' license is not an SPDX id (use LicenseRef-*)")
+if bad:
+    print("\n".join(bad))
+    sys.exit(1)
+print("OK   no package depends on gcc-libs")
+print("OK   license ids are SPDX (or LicenseRef-*)")
+PY
 
 echo "== comment policy (short labels, no multi-line blocks) =="
 python3 - <<'PY' || FAIL=1
