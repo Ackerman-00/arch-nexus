@@ -8,7 +8,7 @@ description: Peak-quality, no-slop engineering rules for every change in this re
 ## Before writing
 
 - Read the file you change and its neighbours. Match the existing structure.
-- Never invent a dependency or a package name. Confirm it exists in this day's Arch core+extra before using it (see `pkgbuild-style` for the exact resolution method): renamed or merged packages (`atk`, `at-spi2-atk`, `cups-libs`, `pipewire-libs`) are the known trap.
+- Never invent a dependency or a package name. Confirm it exists in this day's Arch core+extra before using it (see `pkgbuild-style` for the exact resolution method): merged/renamed/split traps (`atk`, `at-spi2-atk`; `cups` vs `libcups`, `pipewire` vs `libpipewire`; `gcc-libs` vs `libgcc`/`libstdc++`) are the known history.
 - Never guess a `sha256sum`. Hash the actual distfile.
 
 ## The change
