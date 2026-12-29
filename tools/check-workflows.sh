@@ -60,8 +60,7 @@ else
 fi
 
 echo "== keyless opencode auth =="
-# No stored credential to expire: a stale OPENCODE_AUTH_JSON hard-fails every
-# free model with "Reconnect OpenCode Console to continue" (fedora-nexus, 2026-12-09).
+#keyless-opencode: stored credential hard-fails free models with reconnect error
 if grep -rnE 'secrets\.OPENCODE_AUTH_JSON|opencode auth import' .github/workflows/; then
   echo "FAIL workflows must run keyless - no OPENCODE_AUTH_JSON import"
   FAIL=1
