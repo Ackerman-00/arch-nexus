@@ -10,7 +10,7 @@ SONAME = r"(lib[A-Za-z0-9+~_]*(-[A-Za-z0-9+~_.]+)*|ld-[A-Za-z0-9_.+~-]*)\.so(\.[
 SONAME_RE = re.compile(SONAME)
 SERVICE = r"org\.[a-zA-Z0-9_.]+"
 SERVICE_RE = re.compile(SERVICE)
-RUNTIME_CLIENT = r"libpulse\.so\.0|libpipewire-0\.3\.so\.0|appendSwitch\([\"']enable-speech-dispatcher[\"']\)|window\.speechSynthesis|[\"']speechSynthesis[\"']\s+in\s+window"
+RUNTIME_CLIENT = r"libpulse\.so\.0|libpipewire-0\.3\.so\.0|libspeechd\.so\.[0-9]+|enable-speech-dispatcher|appendSwitch\([\"']enable-speech-dispatcher[\"']\)|window\.speechSynthesis|[\"']speechSynthesis[\"']\s+in\s+window"
 TRUST_STORE = r"/etc/ssl/(?:cert\.pem|certs(?![A-Za-z0-9_]))"
 
 
@@ -424,7 +424,7 @@ def main():
               % build)
         bad = 1
     #tts-service:speechSynthesis-app-needs-speech-dispatcher
-    if any("speech-dispatcher" in token or "speechSynthesis" in token for token in runtime_clients) and "speech-dispatcher" not in opt_names:
+    if any(("speech-dispatcher" in token or "speechSynthesis" in token or "libspeechd" in token) for token in runtime_clients) and "speech-dispatcher" not in opt_names:
         print("FAIL %s: payload uses speechSynthesis/TTS but optdepends lacks speech-dispatcher" % build)
         bad = 1
     if any("org.freedesktop.NetworkManager" in token for token in services) and "networkmanager" not in opt_names:
