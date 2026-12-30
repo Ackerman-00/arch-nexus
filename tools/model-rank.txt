@@ -21,6 +21,8 @@ flint-v1.1-free
 big-pickle
 
 # tier 3 - no independent coding score (live catalog re-verified 2026-12-30)
+# no independent coding score (BenchLeader 2026-12-30; Command Code "not yet scored"); new stealth reasoning id 1M ctx image input - source: https://benchleader.com/leaderboards/best/coding
+crux-alpha-free
 # no independent coding score (live catalog 2026-12-30) - source: https://opencode.ai/inference/v1/models
 nemotron-3.5-lightning-free
 # no independent coding score (live catalog 2026-12-30) - source: https://opencode.ai/inference/v1/models
@@ -28,4 +30,4 @@ iceman-free
 
 # vetoed by owner: glm-5.3-flash-free, jev-1.13-free (see EXCLUDE in tools/model-cascade.sh)
 # retired from the live catalog (cascade script): subq-savant-1.4-free (2026-12-24), inkling-2-small-free, crouton-alpha-free, flint-40b-free, beam-free, seaglass-alpha-free (2026-12-13)
-# leader re-read 2026-12-30: on the free roster DeepSeek V4.1 Flash 1214 (Coding 69.8, Index 64.8) still beats Muse Ember 1.1 (68.7/61.9), Hy4 Preview (66.6/61.7) and MiMo-V2.6-Pro (64.0/61.1); paid roster leaders Kimi K3.2 Flash (71.5) and Kimi K3.1 Pro (69.5) are not in the free catalog; live catalog serves the 9 ranked ids above plus vetoed jev-1.13-free, no added/retired free id
+# leader re-read 2026-12-30: on the free roster DeepSeek V4.1 Flash 1214 (Coding 69.8, Index 64.8) still beats Muse Ember 1.1 (68.7/61.9), Hy4 Preview (66.6/61.7) and MiMo-V2.6-Pro (64.0/61.1); paid roster leaders Kimi K3.2 Flash (71.5) and Kimi K3.1 Pro (69.5) are not in the free catalog; live catalog serves the 10 ranked ids above (new unscored stealth id crux-alpha-free tiered below scored entries) plus vetoed jev-1.13-free, no retired id
