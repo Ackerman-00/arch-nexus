@@ -296,6 +296,7 @@ def main():
     self_updaters = []
     stale_apparmor = []
     sandbox_helpers = set()
+    xdg_open_refs = set()
     trust_refs = set()
     enchant_payload = False
     bundled_dicts = False
@@ -305,6 +306,7 @@ def main():
         services |= payload_services(payload)
         runtime_clients |= payload_tokens(payload, RUNTIME_CLIENT)
         sandbox_helpers |= payload_tokens(payload, r"/usr/bin/(?:bwrap|xdg-dbus-proxy)")
+        xdg_open_refs |= payload_tokens(payload, r"invoking xdg-open|/usr/bin/xdg-open")
         trust_refs |= payload_tokens(payload, TRUST_STORE)
         if "/usr/share/hunspell" in payload_tokens(payload, r"/usr/share/hunspell"):
             enchant_payload = True
@@ -438,6 +440,11 @@ def main():
         bad = 1
     if "/usr/bin/xdg-dbus-proxy" in sandbox_helpers and "xdg-dbus-proxy" not in (dep_names | opt_names):
         print("FAIL %s: payload invokes /usr/bin/xdg-dbus-proxy but neither depends nor optdepends declares xdg-dbus-proxy" % build)
+        bad = 1
+    #xdg-open-fallback:open-URI-without-portal-spawns-xdg-open-from-xdg-utils
+    if xdg_open_refs and "xdg-utils" not in (dep_names | opt_names):
+        print("FAIL %s: payload invokes xdg-open (%s) but neither depends nor optdepends declares xdg-utils"
+              % (build, ", ".join(sorted(xdg_open_refs)[:2])))
         bad = 1
     #wayland-probe:dlopen-by-name-needs-wayland-in-depends-closure
     if {"libwayland-client", "libwayland-egl"} & stems and "wayland" not in dependency_closure(dep_names, installed_dep_map()):
