@@ -461,6 +461,10 @@ def main():
     if any("org.freedesktop.portal." in s for s in services) and "xdg-desktop-portal" not in (dep_names | opt_names):
         print("FAIL %s: payload references org.freedesktop.portal.* but neither depends nor optdepends declares xdg-desktop-portal" % build)
         bad = 1
+    #screencast-capture:portal-ScreenCast/Camera-needs-the-PipeWire-service
+    if any(("org.freedesktop.portal.ScreenCast" in s or "org.freedesktop.portal.Camera" in s) for s in services) and "pipewire" not in (dep_names | opt_names):
+        print("FAIL %s: payload references portal ScreenCast/Camera capture but neither depends nor optdepends declares the pipewire capture service" % build)
+        bad = 1
     #globalshortcuts-backend:wlr-backend-lacks-GlobalShortcuts-needs-hyprland
     if any("org.freedesktop.portal.GlobalShortcuts" in s for s in services) and "xdg-desktop-portal-hyprland" not in opt_names:
         print("FAIL %s: payload references org.freedesktop.portal.GlobalShortcuts but optdepends declares no xdg-desktop-portal-hyprland backend" % build)
