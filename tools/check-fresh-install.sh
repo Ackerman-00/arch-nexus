@@ -12,6 +12,39 @@ ls packages/*/PKGBUILD >/dev/null 2>&1 \
   && ok "packages/*/PKGBUILD present" || fail "no packages/*/PKGBUILD found"
 python3 tools/check-sources.py || FAIL=1
 
+#source-https:vendor-distfiles-are-the-trust-root-never-plain-http
+echo "== source URLs are https =="
+python3 - <<'PY' || FAIL=1
+import glob, re, sys
+bad = []
+for path in sorted(glob.glob("packages/*/PKGBUILD")):
+    text = open(path).read()
+    m = re.search(r"^source=\(", text, re.M)
+    if not m:
+        continue
+    depth = 0
+    end = None
+    for i in range(m.end() - 1, len(text)):
+        if text[i] == "(":
+            depth += 1
+        elif text[i] == ")":
+            depth -= 1
+            if depth == 0:
+                end = i
+                break
+    if end is None:
+        continue
+    for entry in re.findall(r"'([^']*)'|\"([^\"]*)\"", text[m.end():end]):
+        raw = entry[0] or entry[1]
+        url = raw.split("::", 1)[-1]
+        if "://" in url and not url.startswith("https://"):
+            bad.append(f"{path}: non-https source URL {url}")
+if bad:
+    print("\n".join("FAIL " + b for b in bad))
+    sys.exit(1)
+print("OK   all source URLs use https")
+PY
+
 echo "== docker refs float (archlinux:latest, never pinned) =="
 if grep -rnE "(archlinux|nixos/nix|nixpkgs/nix[a-z-]*):[0-9]|@sha256:" .github/workflows/ AGENTS.md tools/build-all.sh tools/aur-push.sh 2>/dev/null; then
   fail "pinned docker image ref found - use a floating latest tag"
