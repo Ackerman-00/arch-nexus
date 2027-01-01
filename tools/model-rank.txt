@@ -5,11 +5,11 @@
 # tier 1 - independently scored leaders
 # benchleader 2027-01-01: best on the free roster (rank 28), Coding 69.5 / Index 64.5 / speed 224 tok/s - source: https://www.benchleader.com/leaderboards/best/coding
 deepseek-v4.1-flash-free
-# benchleader 2027-01-01: Coding 68.4 / Index 61.7 / speed 287 tok/s, second on the free roster (rank 32) - source: https://www.benchleader.com/leaderboards/best/coding
+# benchleader 2027-01-01: Coding 68.4 / Index 61.8 / speed 282 tok/s, second on the free roster (rank 31) - source: https://www.benchleader.com/leaderboards/best/coding
 muse-ember-1.1-free
 # benchleader 2027-01-01: Hy4 Preview Coding 66.6 / Index 61.6 / speed – (catalog serves Hy4.1 Flash, rank 37) - source: https://www.benchleader.com/leaderboards/best/coding
 hy4-flash-free
-# benchleader 2027-01-01: MiMo-V2.6-Pro Coding 63.8 / Index 60.9 / speed 196 tok/s (rank 54) - source: https://www.benchleader.com/leaderboards/best/coding
+# benchleader 2027-01-01: MiMo-V2.6-Pro Coding 63.8 / Index 60.9 / speed 174 tok/s (rank 54) - source: https://www.benchleader.com/leaderboards/best/coding
 mimo-v2.6-flash-free
 
 # tier 2 - scored, lower index or single-source
