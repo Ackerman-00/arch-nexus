@@ -78,6 +78,7 @@ fi
 echo "OK   PKGBUILD license ids and message helpers"
 
 python3 tools/check-sources.py || exit 1
+python3 tools/check-dep-floors.py || exit 1
 
 python3 - <<'PYD'
 import glob, re, sys, tarfile, urllib.request

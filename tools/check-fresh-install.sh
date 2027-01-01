@@ -237,6 +237,12 @@ echo "== AUR publish detection is version-compared (self-healing) =="
 grep -q "aur.archlinux.org/rpc" .github/workflows/opencode-schedule.yml \
   && ok "publish detection compares repo versions against live AUR" || fail "publish detection is diff-based - a failed AUR push would strand the bump unpublished forever"
 
+#dep-floor-check:version-floors-must-be-verified-against-live-core-extra
+echo "== dependency floors checked live =="
+grep -q "tools/check-dep-floors.py" tools/verify-arch-nexus.sh \
+  && ok "verify-arch-nexus.sh re-checks depends version floors against live core+extra" \
+  || fail "verify-arch-nexus.sh does not run tools/check-dep-floors.py"
+
 #portal-backends:frontend-without-backend-leaves-file-picker-dead
 echo "== portal backend optdepends =="
 portal_bad=0
