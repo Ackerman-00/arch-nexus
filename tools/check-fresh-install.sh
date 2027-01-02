@@ -95,9 +95,10 @@ else:
     for wf in sorted(glob.glob(".github/workflows/*.yml")):
         wftext = open(wf).read()
         for m in re.finditer(r"CASCADE=\(([^)]*)\)", wftext):
-            first = m.group(1).split()[0] if m.group(1).split() else ""
-            if first != f"opencode/{leader}":
-                wf_bad.append((wf, f"cascade fallback {first or 'missing'}"))
+            tokens = m.group(1).split()
+            expected = [f"opencode/{mid}" for mid in rank[:len(tokens)]]
+            if not tokens or tokens != expected:
+                wf_bad.append((wf, f"cascade fallback {' '.join(tokens) or 'missing'} is not the top {len(tokens)} of model-rank.txt"))
         for m in re.finditer(r'"model"\s*:\s*"opencode/([a-z0-9._-]+)"', wftext):
             if m.group(1) != leader:
                 wf_bad.append((wf, f"literal model pin {m.group(1)}"))

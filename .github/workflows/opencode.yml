@@ -136,7 +136,7 @@ jobs:
           export PATH="$HOME/.opencode/bin:$PATH"
           mapfile -t CASCADE < <(bash tools/model-cascade.sh 2>/dev/null)
           if [ "${#CASCADE[@]}" -eq 0 ]; then
-            CASCADE=(opencode/deepseek-v4.1-flash-free opencode/muse-ember-1.1-free opencode/mimo-v2.6-flash-free)
+            CASCADE=(opencode/deepseek-v4.1-flash-free opencode/muse-ember-1.1-free opencode/hy4-flash-free)
           fi
           PROMPT="$(cat "$RUNNER_TEMP/prompt.txt")"
           deadline=$(( $(date +%s) + 295 * 60 ))
