@@ -232,6 +232,7 @@ jobs:
           elif [ "$region_hits" -gt 0 ]; then
             echo "cascade ended: region-blocked=$region_hits of ${#CASCADE[@]} models"
           fi
+          tail -n 40 "$OCLOG" > "$RUNNER_TEMP/opencode-failure-tail.txt" 2>/dev/null || true
           exit 1
 
       - name: Preserve relay checkpoint
@@ -300,7 +301,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: opencode-logs
-          path: ~/.local/share/opencode/log/
+          path: |
+            ~/.local/share/opencode/log/
+            ${{ runner.temp }}/opencode-failure-tail.txt
           if-no-files-found: ignore
 
   cleanup:
@@ -309,6 +312,7 @@ jobs:
     needs: opencode
     timeout-minutes: 30
     permissions:
+      actions: read
       artifact-metadata: write
       contents: write
       issues: write
@@ -320,6 +324,14 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Fetch failure diagnostics
+        if: needs.opencode.result != 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          name: opencode-logs
+          path: ${{ runner.temp }}/opencode-logs
 
       - name: Open failure issue
         if: needs.opencode.result != 'success'
@@ -336,7 +348,12 @@ jobs:
           fi
           if [ "$exists" -eq 0 ]; then
             [ -n "$gaps" ] || gaps="(the verifier produced no FAIL lines - the run died before the relay block was written)"
-            body=$(printf 'The scheduled autonomous maintenance run failed at %s.\n\nRun: https://github.com/%s/actions/runs/%s\n\nThe next scheduled run owns this issue: read the failing checks below, fix the cause in the repo, push the fix, and close this issue with the evidence.\n\n```\n%s\n```\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" "${GITHUB_REPOSITORY}" "$GITHUB_RUN_ID" "$gaps")
+            tail_file=$(find "$RUNNER_TEMP/opencode-logs" -name 'opencode-failure-tail.txt' -type f -print -quit 2>/dev/null || true)
+            log_section=""
+            if [ -n "$tail_file" ] && [ -s "$tail_file" ]; then
+              log_section=$(printf 'Last lines of the agent log:\n\n```\n%s\n```\n\n' "$(tail -n 30 "$tail_file")")
+            fi
+            body=$(printf 'The scheduled autonomous maintenance run failed at %s.\n\nRun: https://github.com/%s/actions/runs/%s\n\nThe next scheduled run owns this issue: read the failing checks below, fix the cause in the repo, push the fix, and close this issue with the evidence.\n\n%s```\n%s\n```\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" "${GITHUB_REPOSITORY}" "$GITHUB_RUN_ID" "$log_section" "$gaps")
             gh api repos/${GITHUB_REPOSITORY}/issues -f title="$title" -f body="$body"
           else
             echo "failure issue for today already open - skipping"

@@ -122,6 +122,20 @@ if bad:
 print("OK   Run-opencode cascades disable errexit before capturing PIPESTATUS")
 PY
 
+#failure-diagnostic:failure-issue-must-carry-agent-log-tail-not-just-relay-mismatch
+echo "== failure diagnostics guard =="
+python3 - <<'PY' || FAIL=1
+import sys
+text = open(".github/workflows/opencode-schedule.yml").read()
+if text.count("opencode-failure-tail.txt") < 3:
+    print("FAIL opencode-schedule.yml does not write, upload and read opencode-failure-tail.txt")
+    sys.exit(1)
+if "actions/download-artifact@v7" not in text or "log_section" not in text:
+    print("FAIL cleanup job does not fetch the agent log tail into the failure issue")
+    sys.exit(1)
+print("OK   failure issue carries the agent log tail")
+PY
+
 if [ "$FAIL" -ne 0 ]; then
   echo "WORKFLOW VALIDATION FAILED - do not push"
   exit 1
