@@ -461,6 +461,8 @@ def main():
         (("org.freedesktop.GeoClue2",), ("org.freedesktop.GeoClue2",), "geoclue geolocation service"),
         (("org.freedesktop.RealtimeKit1",), ("org.freedesktop.RealtimeKit1",), "rtkit real-time scheduling service"),
         (("org.freedesktop.PackageKit",), ("org.freedesktop.PackageKit",), "PackageKit update service"),
+        (("org.freedesktop.portal.IBus",), ("org.freedesktop.portal.IBus",), "ibus input-method service"),
+        (("org.fcitx.Fcitx",), ("org.fcitx.Fcitx",), "fcitx5 input-method service"),
     ):
         if any(t in s for s in services for t in ref_tokens) and not any(t in optdep_text for t in opt_tokens):
             print("FAIL %s: payload references %s but optdepends declares no %s" % (build, "/".join(ref_tokens), label))
