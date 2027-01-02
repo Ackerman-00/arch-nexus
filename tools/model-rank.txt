@@ -1,33 +1,33 @@
 # free-model cascade ranking - strongest first, in tiers
 # authority: opencode curated list > live catalog > published independent scores > vendor claims
-# live catalog + independent scores; benchmark re-read 2027-01-01 puts deepseek-v4.1-flash-free (1214) first on the free roster
+# live catalog + independent scores; benchmark re-read 2027-01-02 puts deepseek-v4.1-flash-free (1214) first on the free roster
 
 # tier 1 - independently scored leaders
-# benchleader 2027-01-01: best on the free roster (rank 28), Coding 69.5 / Index 64.5 / speed 224 tok/s - source: https://www.benchleader.com/leaderboards/best/coding
+# benchleader 2027-01-02: best on the free roster (rank 28), Coding 69.5 / Index 64.5 / speed 231 tok/s - source: https://www.benchleader.com/leaderboards/best/coding
 deepseek-v4.1-flash-free
-# benchleader 2027-01-01: Coding 68.4 / Index 61.8 / speed 282 tok/s, second on the free roster (rank 31) - source: https://www.benchleader.com/leaderboards/best/coding
+# benchleader 2027-01-02: Coding 68.4 / Index 61.8 / speed 276 tok/s, second on the free roster (rank 31) - source: https://www.benchleader.com/leaderboards/best/coding
 muse-ember-1.1-free
-# benchleader 2027-01-01: Hy4 Preview Coding 66.6 / Index 61.6 / speed – (catalog serves Hy4.1 Flash, rank 37) - source: https://www.benchleader.com/leaderboards/best/coding
+# benchleader 2027-01-02: Hy4 Preview Coding 66.6 / Index 61.6 / speed – (catalog serves Hy4.1 Flash, rank 37) - source: https://www.benchleader.com/leaderboards/best/coding
 hy4-flash-free
-# benchleader 2027-01-01: MiMo-V2.6-Pro Coding 63.8 / Index 60.9 / speed 174 tok/s (rank 54) - source: https://www.benchleader.com/leaderboards/best/coding
+# benchleader 2027-01-02: MiMo-V2.6-Flash Coding 61.7 / Index 57.7 / speed 80 tok/s (rank 65) - source: https://www.benchleader.com/leaderboards/best/coding
 mimo-v2.6-flash-free
 
 # tier 2 - scored, lower index or single-source
-# no independent coding score (live catalog 2027-01-01) - source: https://opencode.ai/inference/v1/models
+# no independent coding score (live catalog 2027-01-02) - source: https://opencode.ai/inference/v1/models
 nemotron-3.5-super-vl-free
-# successor id for the retired flint-40b-free; 262K ctx, no re-confirmed independent score (live catalog 2027-01-01) - source: https://opencode.ai/inference/v1/models
+# successor id for the retired flint-40b-free; 262K ctx, no re-confirmed independent score (live catalog 2027-01-02) - source: https://opencode.ai/inference/v1/models
 flint-v1.1-free
-# stealth id, 200K ctx, slowest median of the free roster - last resort for long edits (live catalog 2027-01-01) - source: https://opencode.ai/inference/v1/models
+# stealth id, 200K ctx, slowest median of the free roster - last resort for long edits (live catalog 2027-01-02) - source: https://opencode.ai/inference/v1/models
 big-pickle
 
-# tier 3 - no independent coding score (live catalog re-verified 2027-01-01)
-# no independent coding score (BenchLeader 2027-01-01; Command Code "not yet scored"); new stealth reasoning id 1M ctx image input - source: https://benchleader.com/leaderboards/best/coding
+# tier 3 - no independent coding score (live catalog re-verified 2027-01-02)
+# no independent coding score (BenchLeader 2027-01-02; Command Code "not yet scored"); new stealth reasoning id 1M ctx image input - source: https://benchleader.com/leaderboards/best/coding
 crux-alpha-free
-# no independent coding score (live catalog 2027-01-01) - source: https://opencode.ai/inference/v1/models
+# no independent coding score (live catalog 2027-01-02) - source: https://opencode.ai/inference/v1/models
 nemotron-3.5-lightning-free
-# no independent coding score (live catalog 2027-01-01) - source: https://opencode.ai/inference/v1/models
+# no independent coding score (live catalog 2027-01-02) - source: https://opencode.ai/inference/v1/models
 iceman-free
 
 # vetoed by owner: glm-5.3-flash-free, jev-1.13-free (see EXCLUDE in tools/model-cascade.sh)
 # retired from the live catalog (cascade script): subq-savant-1.4-free (2026-12-24), inkling-2-small-free, crouton-alpha-free, flint-40b-free, beam-free, seaglass-alpha-free (2026-12-13)
-# leader re-read 2027-01-01: on the free roster DeepSeek V4.1 Flash 1214 (Coding 69.5, Index 64.5) still beats Muse Ember 1.1 (68.4/61.7), Hy4 Preview (66.6/61.6) and MiMo-V2.6-Pro (63.8/60.9); the board's top paid models are not in the free catalog; live catalog serves the 10 ranked ids above (new unscored stealth id crux-alpha-free tiered below scored entries) plus vetoed jev-1.13-free, no retired id
+# leader re-read 2027-01-02: on the free roster DeepSeek V4.1 Flash 1214 (Coding 69.5, Index 64.5) still beats Muse Ember 1.1 (68.4/61.8), Hy4 Preview (66.6/61.6) and MiMo-V2.6-Flash (61.7/57.7); the board's top paid models are not in the free catalog; llmbenchmark.ai 2027-01-01 agrees (coding 70.6 ahead of Muse Ember 1.1 63.6, Hy4 60.6, MiMo-V2.6-Pro 51.1); live catalog serves the 10 ranked ids above (new unscored stealth id crux-alpha-free tiered below scored entries) plus vetoed jev-1.13-free, no retired id
